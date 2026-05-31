@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>诗词雅集 - 唐宋诗词浏览</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Noto Serif SC','Songti SC','SimSun','STSong','FangSong',serif; background:#f5f0e8; min-height:100vh; color:#2c2c2c; }
+body::before { content:''; position:fixed; inset:0; background:radial-gradient(ellipse at 10% 20%,rgba(139,0,0,0.03) 0%,transparent 50%),radial-gradient(ellipse at 90% 80%,rgba(201,169,110,0.05) 0%,transparent 50%); pointer-events:none; z-index:-1; }
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:#f5f0e8; }
+::-webkit-scrollbar-thumb { background:#c9a96e; border-radius:3px; }
+.ink-bg { background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%); }
+.classic-card { background:#fefcf5; border:1px solid #e8dcc8; border-radius:4px; transition:all .3s; position:relative; overflow:hidden; }
+.classic-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:linear-gradient(180deg,#c9a96e,#8b0000); opacity:0; transition:opacity .3s; }
+.classic-card:hover { box-shadow:0 8px 24px rgba(139,0,0,0.08); transform:translateY(-2px); border-color:#c9a96e; }
+.classic-card:hover::before { opacity:1; }
+.section-title { position:relative; display:inline-block; padding-bottom:.5rem; }
+.section-title::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:60px; height:2px; background:linear-gradient(90deg,transparent,#c9a96e,#8b0000,#c9a96e,transparent); }
+.seal { display:inline-block; border:2px solid #8b0000; color:#8b0000; padding:4px 8px; font-size:.75rem; letter-spacing:2px; transform:rotate(-2deg); font-weight:700; }
+.tag { display:inline-block; padding:2px 10px; border-radius:2px; font-size:.75rem; letter-spacing:1px; border:1px solid; transition:all .2s; cursor:pointer; }
+.tag:hover { opacity:.8; }
+.tag-haofang { border-color:#c62828; color:#c62828; background:rgba(198,40,40,0.06); }
+.tag-wanyue { border-color:#7b1fa2; color:#7b1fa2; background:rgba(123,31,162,0.06); }
+.tag-tianyuan { border-color:#2e7d32; color:#2e7d32; background:rgba(46,125,50,0.06); }
+.tag-biansai { border-color:#6d4c41; color:#6d4c41; background:rgba(109,76,65,0.06); }
+.tag-songbie { border-color:#1565c0; color:#1565c0; background:rgba(21,101,192,0.06); }
+.tag-siang { border-color:#e65100; color:#e65100; background:rgba(230,81,0,0.06); }
+.tag-aiqing { border-color:#c62828; color:#c62828; background:rgba(198,40,40,0.06); }
+.tag-zheli { border-color:#4a148c; color:#4a148c; background:rgba(74,20,140,0.06); }
+.tag-yongwu { border-color:#00695c; color:#00695c; background:rgba(0,105,92,0.06); }
+.tag-huaigu { border-color:#4e342e; color:#4e342e; background:rgba(78,52,65,0.06); }
+.tag-zhanzheng { border-color:#b71c1c; color:#b71c1c; background:rgba(183,28,28,0.06); }
+.tag-mingyue { border-color:#f9a825; color:#f9a825; background:rgba(249,168,37,0.06); }
+.tag-jiangshan { border-color:#1565c0; color:#1565c0; background:rgba(21,101,192,0.06); }
+.tag-zhongqiu { border-color:#f57f17; color:#f57f17; background:rgba(245,127,23,0.06); }
+.tag-shangchun { border-color:#ec407a; color:#ec407a; background:rgba(236,64,122,0.06); }
+.tag-changye { border-color:#37474f; color:#37474f; background:rgba(55,71,79,0.06); }
+.tag-yinju { border-color:#558b2f; color:#558b2f; background:rgba(85,139,47,0.06); }
+.tag-default { border-color:#795548; color:#795548; background:rgba(121,85,72,0.06); }
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(26,26,46,0.6); backdrop-filter:blur(4px); z-index:1000; animation:fadeIn .3s; }
+.modal-overlay.active { display:flex; align-items:center; justify-content:center; padding:20px; }
+.modal-content { background:#fefcf5; border:1px solid #e8dcc8; border-radius:4px; width:100%; max-width:700px; max-height:85vh; overflow-y:auto; animation:slideUp .3s; position:relative; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.poem-content { line-height:2.2; letter-spacing:2px; }
+.poem-line { padding:2px 0; text-align:center; }
+.search-input { background:#fefcf5; border:1px solid #d4c5a9; border-radius:4px; padding:10px 16px 10px 36px; font-size:.95rem; color:#2c2c2c; transition:all .3s; outline:none; width:100%; }
+.search-input:focus { border-color:#c9a96e; box-shadow:0 0 0 3px rgba(201,169,110,0.15); }
+select { background:#fefcf5; border:1px solid #d4c5a9; border-radius:4px; padding:8px 12px; font-size:.9rem; color:#2c2c2c; outline:none; cursor:pointer; width:100%; }
+select:focus { border-color:#c9a96e; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 20px; border:1px solid #d4c5a9; border-radius:4px; font-size:.9rem; cursor:pointer; transition:all .3s; background:#fefcf5; color:#2c2c2c; }
+.btn:hover { border-color:#c9a96e; background:#f8f3e8; }
+.btn-primary { background:linear-gradient(135deg,#8b0000,#a52a2a); color:#fefcf5; border-color:#8b0000; }
+.btn-primary:hover { background:linear-gradient(135deg,#6b0000,#8b0000); }
+.btn-gold { background:linear-gradient(135deg,#c9a96e,#b8943e); color:#fefcf5; border-color:#c9a96e; }
+.btn-gold:hover { background:linear-gradient(135deg,#b8943e,#a07d2a); }
+.stat-card { background:#fefcf5; border:1px solid #e8dcc8; border-radius:4px; padding:16px; text-align:center; transition:all .3s; }
+.stat-card:hover { border-color:#c9a96e; }
+.stat-number { font-size:2rem; font-weight:900; }
+.stat-label { font-size:.85rem; color:#888; letter-spacing:2px; margin-top:4px; }
+.copy-toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px); background:#2c2c2c; color:#fefcf5; padding:10px 24px; border-radius:4px; font-size:.9rem; opacity:0; transition:all .4s; z-index:2000; }
+.copy-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+@media (max-width:640px) { .stat-number { font-size:1.5rem; } .poem-line { font-size:.95rem; } }
+.poem-card-enter { animation:cardFadeIn .4s forwards; opacity:0; }
+@keyframes cardFadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.gold-divider { height:1px; background:linear-gradient(90deg,transparent,#c9a96e,transparent); margin:1rem 0; }
+.empty-state { text-align:center; padding:60px 20px; color:#999; }
+.fav-btn { cursor:pointer; transition:all .3s; color:#d4c5a9; }
+.fav-btn.active { color:#c62828; }
+.tag-btn { cursor:pointer; transition:all .3s; }
+.tag-btn.active { background:linear-gradient(135deg,#8b0000,#a52a2a) !important; color:#fefcf5 !important; border-color:#8b0000 !important; }
+.style-indicator { position:absolute; top:8px; right:8px; padding:2px 8px; border-radius:10px; font-size:10px; letter-spacing:1px; border:1px solid; }
+.style-haofang { background:rgba(198,40,40,0.1); color:#c62828; border-color:#c62828; }
+.style-wanyue { background:rgba(123,31,162,0.1); color:#7b1fa2; border-color:#7b1fa2; }
+.style-tianyuan { background:rgba(46,125,50,0.1); color:#2e7d32; border-color:#2e7d32; }
+.style-biansai { background:rgba(109,76,65,0.1); color:#6d4c41; border-color:#6d4c41; }
+.style-default { background:rgba(121,85,72,0.1); color:#795548; border-color:#795548; }
+</style>
+</head>
+<body>
+<div id="copyToast" class="copy-toast"><i class="fa fa-check-circle mr-2"></i>已复制</div>
+<div class="min-h-screen">
+  <header class="ink-bg text-center py-12 px-4 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5" style="background-image:radial-gradient(circle at 20% 50%,#c9a96e 1px,transparent 1px);background-size:40px 40px"></div>
+    <div class="relative z-10">
+      <div class="inline-block mb-3"><span class="seal" style="border-color:#c9a96e;color:#c9a96e;">雅 集</span></div>
+      <h1 class="text-4xl md:text-5xl font-black text-[#c9a96e] tracking-[8px]">诗词雅集</h1>
+      <p class="text-[#a89070] mt-3 text-sm tracking-[4px]">千古风流 · 一览无余</p>
+      <div class="mt-4 flex items-center justify-center gap-2 text-xs text-[#6a5a4a]">
+        <span id="statPoems">0</span><span>首</span>
+        <span class="mx-2">|</span>
+        <span id="statAuthors">0</span><span>位诗人</span>
+        <span class="mx-2">|</span>
+        <span id="statDynasties">0</span><span>个朝代</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 -mt-6 relative z-20">
+    <div class="bg-[#fefcf5] border border-[#e8dcc8] rounded-[4px] p-4 md:p-6 shadow-lg">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-4 relative">
+          <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[#c9a96e] text-sm"></i>
+          <input type="text" id="searchInput" class="search-input" placeholder="搜索标题、诗句、作者...">
+        </div>
+        <div class="md:col-span-2"><select id="dynastyFilter"><option value="">全部朝代</option></select></div>
+        <div class="md:col-span-2"><select id="authorFilter"><option value="">全部作者</option></select></div>
+        <div class="md:col-span-2"><select id="tagFilter"><option value="">全部标签</option></select></div>
+        <div class="md:col-span-2 flex gap-2">
+          <button id="randomBtn" class="btn btn-gold flex-1 text-sm"><i class="fa fa-random"></i><span class="hidden sm:inline">随机</span></button>
+          <button id="resetBtn" class="btn flex-1 text-sm"><i class="fa fa-undo"></i><span class="hidden sm:inline">重置</span></button>
+        </div>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <span class="text-xs text-[#888] tracking-[1px] mr-1">风格：</span>
+        <span class="tag tag-haofang tag-btn" data-tag="豪放">豪放</span>
+        <span class="tag tag-wanyue tag-btn" data-tag="婉约">婉约</span>
+        <span class="tag tag-tianyuan tag-btn" data-tag="田园">田园</span>
+        <span class="tag tag-biansai tag-btn" data-tag="边塞">边塞</span>
+        <span class="tag tag-songbie tag-btn" data-tag="送别">送别</span>
+        <span class="tag tag-zheli tag-btn" data-tag="哲理">哲理</span>
+        <span class="ml-auto flex items-center gap-2">
+          <span class="text-xs text-[#888]"><i class="fa fa-heart text-red-400"></i> <span id="favCount">0</span></span>
+          <button id="showFavBtn" class="btn text-xs px-3 py-1"><i class="fa fa-star"></i> 收藏</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 mt-6">
+    <!-- 创作辅助面板 -->
+    <div class="bg-[#fefcf5] border border-[#e8dcc8] rounded-[4px] shadow mb-4 overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-[#f8f3e8]" onclick="toggleCreativePanel()">
+        <div class="flex items-center gap-2">
+          <i class="fa fa-pencil-square-o text-[#c9a96e]"></i>
+          <span class="font-bold text-sm text-[#2c2c2c] tracking-[1px]">诗词创作辅助</span>
+        </div>
+        <i id="creativePanelIcon" class="fa fa-chevron-down text-[#888] transition-transform"></i>
+      </div>
+      <div id="creativePanel" class="hidden border-t border-[#e8dcc8]">
+        <div class="p-4">
+          <div class="mb-4">
+            <label class="text-sm text-[#666] mb-2 block"><i class="fa fa-lightbulb-o text-[#c9a96e] mr-1"></i>输入创作主题</label>
+            <textarea id="themeInput" class="w-full border border-[#d4c5a9] rounded px-3 py-2 text-sm bg-[#fefcf5] resize-none" rows="2" placeholder="例如：思乡、明月、春日离别、秋夜独酌..."></textarea>
+            <button onclick="recommendPoems()" class="mt-2 btn btn-gold text-sm w-full"><i class="fa fa-magic"></i> 推荐相似诗词</button>
+          </div>
+          <div id="recommendResult" class="hidden mb-4">
+            <div class="text-xs text-[#888] mb-2 flex items-center justify-between">
+              <span><i class="fa fa-bookmark text-[#c9a96e] mr-1"></i>推荐结果</span>
+              <button onclick="clearRecommend()" class="text-[#8b0000] hover:text-[#6b0000]"><i class="fa fa-times"></i></button>
+            </div>
+            <div id="recommendList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+          <div class="gold-divider"></div>
+          <div class="mt-4">
+            <label class="text-sm text-[#666] mb-2 block"><i class="fa fa-music text-[#c9a96e] mr-1"></i>韵脚词库（点击查看韵字）</label>
+            <div class="flex flex-wrap gap-2" id="rhymeCategories">
+              <button onclick="showRhymeWords('ong')" class="tag tag-default text-xs">中东辙 · ong/iong</button>
+              <button onclick="showRhymeWords('an')" class="tag tag-default text-xs">言前辙 · an/ian/uan</button>
+              <button onclick="showRhymeWords('ang')" class="tag tag-default text-xs">江阳辙 · ang/iang/uang</button>
+              <button onclick="showRhymeWords('eng')" class="tag tag-default text-xs">庚青辙 · eng/ing/ueng</button>
+              <button onclick="showRhymeWords('ao')" class="tag tag-default text-xs">遥条辙 · ao/iao</button>
+              <button onclick="showRhymeWords('ou')" class="tag tag-default text-xs">尤求辙 · ou/iou</button>
+              <button onclick="showRhymeWords('a')" class="tag tag-default text-xs">麻沙辙 · a/ia/ua</button>
+              <button onclick="showRhymeWords('e')" class="tag tag-default text-xs">波歌辙 · o/e/uo</button>
+              <button onclick="showRhymeWords('i')" class="tag tag-default text-xs">齐微辙 · i/ü</button>
+              <button onclick="showRhymeWords('u')" class="tag tag-default text-xs">姑苏辙 · u</button>
+            </div>
+            <div id="rhymeWordsPanel" class="hidden mt-3 p-3 bg-[#f8f3e8] rounded border border-[#d4c5a9]">
+              <div class="flex items-center justify-between mb-2">
+                <span id="rhymeTitle" class="text-sm font-bold text-[#2c2c2c]"></span>
+                <button onclick="closeRhymeWords()" class="text-[#888] hover:text-[#8b0000]"><i class="fa fa-times"></i></button>
+              </div>
+              <div id="rhymeWords" class="flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 md:grid-cols-5 gap-3">
+      <div class="stat-card"><div class="stat-number text-[#8b0000]" id="totalPoems">0</div><div class="stat-label">诗词总数</div></div>
+      <div class="stat-card"><div class="stat-number text-[#c9a96e]" id="totalAuthors">0</div><div class="stat-label">作者</div></div>
+      <div class="stat-card"><div class="stat-number text-[#2c2c2c]" id="totalDynasties">0</div><div class="stat-label">朝代</div></div>
+      <div class="stat-card hidden md:block"><div class="stat-number text-[#1565c0]" id="totalTypes">0</div><div class="stat-label">诗体</div></div>
+      <div class="stat-card hidden md:block"><div class="stat-number text-[#6d4c41]" id="totalTags">0</div><div class="stat-label">标签</div></div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 mt-6 mb-12">
+    <div class="flex items-center justify-between mb-4">
+      <div><span class="text-sm text-[#888]" id="resultCount">共 <strong id="countNum">0</strong> 首</span></div>
+      <div class="flex items-center gap-2">
+        <button id="gridViewBtn" class="btn text-sm px-3 py-1 btn-primary"><i class="fa fa-th"></i></button>
+        <button id="listViewBtn" class="btn text-sm px-3 py-1"><i class="fa fa-list"></i></button>
+      </div>
+    </div>
+    <div id="cardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <div id="listView" class="hidden space-y-2"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <i class="fa fa-search"></i>
+      <p class="text-lg text-[#888]">未找到匹配的诗词</p>
+      <p class="text-sm text-[#aaa] mt-2">试试调整筛选条件</p>
+      <button id="emptyResetBtn" class="btn btn-primary mt-4 text-sm"><i class="fa fa-undo"></i> 重置筛选</button>
+    </div>
+  </div>
+</div>
+
+<!-- 详情模态框 -->
+<div id="detailModal" class="modal-overlay">
+  <div class="modal-content p-6 md:p-10">
+    <button id="modalClose" class="absolute top-4 right-4 text-[#888] hover:text-[#8b0000] text-xl" style="background:none;border:none;cursor:pointer;"><i class="fa fa-times"></i></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 诗词数据（200+ 首）
+// ============================================================
+const STYLES = { 豪放:'haofang',婉约:'wanyue',田园:'tianyuan',边塞:'biansai',送别:'songbie',哲理:'zheli',思乡:'siang',爱情:'aiqing',咏物:'yongwu',怀古:'huaigu',战争:'zhanzheng',山水:'shan',明月:'mingyue',江山:'jiangshan',中秋:'zhongqiu',伤春:'shangchun',羁旅:'changye',隐逸:'yinju',爱国:'aiguo' };
+
+function s(style) { return STYLES[style] || 'default'; }
+
+const POEMS = [
+  { id:"p001", title:"静夜思", author:"李白", dynasty:"唐", content:["床前明月光","疑是地上霜","举头望明月","低头思故乡"], notes:"以明白如话的语言写出游子的思乡之情。", type:"诗", style:"五言绝句", tags:["思乡","明月","羁旅"], creativeStyle:"婉约" },
+  { id:"p002", title:"春晓", author:"孟浩然", dynasty:"唐", content:["春眠不觉晓","处处闻啼鸟","夜来风雨声","花落知多少"], notes:"清新自然的笔触表现春天早晨的生机。", type:"诗", style:"五言绝句", tags:["春天","惜时","自然"], creativeStyle:"田园" },
+  { id:"p003", title:"登鹳雀楼", author:"王之涣", dynasty:"唐", content:["白日依山尽","黄河入海流","欲穷千里目","更上一层楼"], notes:"壮阔景象中蕴含深刻哲理。", type:"诗", style:"五言绝句", tags:["哲理","登高","壮志"], creativeStyle:"豪放" },
+  { id:"p004", title:"望庐山瀑布", author:"李白", dynasty:"唐", content:["日照香炉生紫烟","遥看瀑布挂前川","飞流直下三千尺","疑是银河落九天"], notes:"极度夸张的手法描绘庐山瀑布的雄伟壮观。", type:"诗", style:"七言绝句", tags:["山水","壮丽","自然"], creativeStyle:"豪放" },
+  { id:"p005", title:"江雪", author:"柳宗元", dynasty:"唐", content:["千山鸟飞绝","万径人踪灭","孤舟蓑笠翁","独钓寒江雪"], notes:"苍茫雪景中塑造孤独而坚韧的渔翁形象。", type:"诗", style:"五言绝句", tags:["孤独","雪景","坚韧"], creativeStyle:"婉约" },
+  { id:"p006", title:"送杜少府之任蜀州", author:"王勃", dynasty:"唐", content:["城阙辅三秦","风烟望五津","与君离别意","同是宦游人","海内存知己","天涯若比邻","无为在歧路","儿女共沾巾"], notes:"海内存知己天涯若比邻——意境开阔的送别名句。", type:"诗", style:"五言律诗", tags:["送别","友情","豁达"], creativeStyle:"送别" },
+  { id:"p007", title:"悯农", author:"李绅", dynasty:"唐", content:["锄禾日当午","汗滴禾下土","谁知盘中餐","粒粒皆辛苦"], notes:"以朴实语言道出农民的艰辛。", type:"诗", style:"五言绝句", tags:["社会","劳动","哲理"], creativeStyle:"哲理" },
+  { id:"p008", title:"春望", author:"杜甫", dynasty:"唐", content:["国破山河在","城春草木深","感时花溅泪","恨别鸟惊心","烽火连三月","家书抵万金","白头搔更短","浑欲不胜簪"], notes:"战乱中长安春景，忧国忧民。", type:"诗", style:"五言律诗", tags:["爱国","战争","忧民"], creativeStyle:"豪放" },
+  { id:"p009", title:"绝句", author:"杜甫", dynasty:"唐", content:["两个黄鹂鸣翠柳","一行白鹭上青天","窗含西岭千秋雪","门泊东吴万里船"], notes:"四句四幅独立画面，色彩鲜明。", type:"诗", style:"七言绝句", tags:["春天","景物","明丽"], creativeStyle:"田园" },
+  { id:"p010", title:"游子吟", author:"孟郊", dynasty:"唐", content:["慈母手中线","游子身上衣","临行密密缝","意恐迟迟归","谁言寸草心","报得三春晖"], notes:"以慈母缝衣歌颂母爱伟大。", type:"诗", style:"乐府", tags:["母爱","感恩","亲情"], creativeStyle:"婉约" },
+  { id:"p011", title:"出塞", author:"王昌龄", dynasty:"唐", content:["秦时明月汉时关","万里长征人未还","但使龙城飞将在","不教胡马度阴山"], notes:"跨越时空写边塞战争的漫长。", type:"诗", style:"七言绝句", tags:["边塞","战争","豪迈"], creativeStyle:"边塞" },
+  { id:"p012", title:"凉州词", author:"王翰", dynasty:"唐", content:["葡萄美酒夜光杯","欲饮琵琶马上催","醉卧沙场君莫笑","古来征战几人回"], notes:"豪放笔调写边塞悲壮情怀。", type:"诗", style:"七言绝句", tags:["边塞","豪放","悲壮"], creativeStyle:"边塞" },
+  { id:"p013", title:"相思", author:"王维", dynasty:"唐", content:["红豆生南国","春来发几枝","愿君多采撷","此物最相思"], notes:"以红豆起兴表达深切思念。", type:"诗", style:"五言绝句", tags:["相思","友情","含蓄"], creativeStyle:"婉约" },
+  { id:"p014", title:"九月九日忆山东兄弟", author:"王维", dynasty:"唐", content:["独在异乡为异客","每逢佳节倍思亲","遥知兄弟登高处","遍插茱萸少一人"], notes:"每逢佳节倍思亲道尽天下游子心声。", type:"诗", style:"七言绝句", tags:["思乡","重阳","亲情"], creativeStyle:"思乡" },
+  { id:"p015", title:"黄鹤楼送孟浩然之广陵", author:"李白", dynasty:"唐", content:["故人西辞黄鹤楼","烟花三月下扬州","孤帆远影碧空尽","唯见长江天际流"], notes:"烟花三月与长江天际流寓别情于景。", type:"诗", style:"七言绝句", tags:["送别","友情","江南"], creativeStyle:"送别" },
+  { id:"p016", title:"枫桥夜泊", author:"张继", dynasty:"唐", content:["月落乌啼霜满天","江枫渔火对愁眠","姑苏城外寒山寺","夜半钟声到客船"], notes:"深夜钟声点睛，烘托旅人孤寂。", type:"诗", style:"七言绝句", tags:["羁旅","秋夜","孤寂"], creativeStyle:"婉约" },
+  { id:"p017", title:"题西林壁", author:"苏轼", dynasty:"宋", content:["横看成岭侧成峰","远近高低各不同","不识庐山真面目","只缘身在此山中"], notes:"借庐山之景阐述处世哲理。", type:"诗", style:"七言绝句", tags:["哲理","山水"], creativeStyle:"哲理" },
+  { id:"p018", title:"饮湖上初晴后雨", author:"苏轼", dynasty:"宋", content:["水光潋滟晴方好","山色空蒙雨亦奇","欲把西湖比西子","淡妆浓抹总相宜"], notes:"以绝代佳人西子比喻西湖。", type:"诗", style:"七言绝句", tags:["山水","西湖","比喻"], creativeStyle:"田园" },
+  { id:"p019", title:"水调歌头·明月几时有", author:"苏轼", dynasty:"宋", content:["明月几时有","把酒问青天","不知天上宫阙","今夕是何年","我欲乘风归去","又恐琼楼玉宇","高处不胜寒","起舞弄清影","何似在人间","转朱阁","低绮户","照无眠","不应有恨","何事长向别时圆","人有悲欢离合","月有阴晴圆缺","此事古难全","但愿人长久","千里共婵娟"], notes:"但愿人长久千里共婵娟——豁达超然的中秋绝唱。", type:"词", style:"水调歌头", tags:["中秋","思亲","哲理"], creativeStyle:"豪放" },
+  { id:"p020", title:"念奴娇·赤壁怀古", author:"苏轼", dynasty:"宋", content:["大江东去","浪淘尽","千古风流人物","故垒西边","人道是","三国周郎赤壁","乱石穿空","惊涛拍岸","卷起千堆雪","江山如画","一时多少豪杰","遥想公瑾当年","小乔初嫁了","雄姿英发","羽扇纶巾","谈笑间","樯橹灰飞烟灭","故国神游","多情应笑我","早生华发","人生如梦","一尊还酹江月"], notes:"豪放词代表作，气势磅礴。", type:"词", style:"念奴娇", tags:["怀古","豪放","赤壁"], creativeStyle:"豪放" },
+  { id:"p021", title:"声声慢·寻寻觅觅", author:"李清照", dynasty:"宋", content:["寻寻觅觅","冷冷清清","凄凄惨惨戚戚","乍暖还寒时候","最难将息","三杯两盏淡酒","怎敌他","晚来风急","雁过也","正伤心","却是旧时相识","满地黄花堆积","憔悴损","如今有谁堪摘","守着窗儿","独自怎生得黑","梧桐更兼细雨","到黄昏","点点滴滴","这次第","怎一个愁字了得"], notes:"开篇十四叠字千古绝唱。", type:"词", style:"声声慢", tags:["婉约","愁绪","秋天"], creativeStyle:"婉约" },
+  { id:"p022", title:"如梦令·常记溪亭日暮", author:"李清照", dynasty:"宋", content:["常记溪亭日暮","沉醉不知归路","兴尽晚回舟","误入藕花深处","争渡","争渡","惊起一滩鸥鹭"], notes:"轻快笔调回忆少女时代的郊游。", type:"词", style:"如梦令", tags:["婉约","回忆","少女"], creativeStyle:"婉约" },
+  { id:"p023", title:"虞美人·春花秋月何时了", author:"李煜", dynasty:"五代", content:["春花秋月何时了","往事知多少","小楼昨夜又东风","故国不堪回首月明中","雕栏玉砌应犹在","只是朱颜改","问君能有几多愁","恰似一江春水向东流"], notes:"问君能有几多愁恰似一江春水向东流。", type:"词", style:"虞美人", tags:["亡国","哀愁"], creativeStyle:"婉约" },
+  { id:"p024", title:"江城子·密州出猎", author:"苏轼", dynasty:"宋", content:["老夫聊发少年狂","左牵黄","右擎苍","锦帽貂裘","千骑卷平冈","为报倾城随太守","亲射虎","看孙郎","酒酣胸胆尚开张","鬓微霜","又何妨","持节云中","何日遣冯唐","会挽雕弓如满月","西北望","射天狼"], notes:"苏轼豪放词风开山之作。", type:"词", style:"江城子", tags:["豪放","出猎","报国"], creativeStyle:"豪放" },
+  { id:"p025", title:"泊船瓜洲", author:"王安石", dynasty:"宋", content:["京口瓜洲一水间","钟山只隔数重山","春风又绿江南岸","明月何时照我还"], notes:"春风又绿江南岸炼字典范。", type:"诗", style:"七言绝句", tags:["思乡","炼字","春"], creativeStyle:"思乡" },
+  { id:"p026", title:"示儿", author:"陆游", dynasty:"宋", content:["死去元知万事空","但悲不见九州同","王师北定中原日","家祭无忘告乃翁"], notes:"陆游临终绝笔，爱国之情感人至深。", type:"诗", style:"七言绝句", tags:["爱国","绝笔"], creativeStyle:"豪放" },
+  { id:"p027", title:"夏日绝句", author:"李清照", dynasty:"宋", content:["生当作人杰","死亦为鬼雄","至今思项羽","不肯过江东"], notes:"借项羽典故讽刺南宋朝廷懦弱。", type:"诗", style:"五言绝句", tags:["爱国","咏史","讽刺"], creativeStyle:"豪放" },
+  { id:"p028", title:"满江红·写怀", author:"岳飞", dynasty:"宋", content:["怒发冲冠","凭栏处","潇潇雨歇","抬望眼","仰天长啸","壮怀激烈","三十功名尘与土","八千里路云和月","莫等闲","白了少年头","空悲切","靖康耻","犹未雪","臣子恨","何时灭","驾长车","踏破贺兰山缺","壮志饥餐胡虏肉","笑谈渴饮匈奴血","待从头","收拾旧山河","朝天阙"], notes:"慷慨激昂的爱国词代表。", type:"词", style:"满江红", tags:["爱国","豪放","抗金"], creativeStyle:"豪放" },
+  { id:"p029", title:"青玉案·元夕", author:"辛弃疾", dynasty:"宋", content:["东风夜放花千树","更吹落","星如雨","宝马雕车香满路","凤箫声动","玉壶光转","一夜鱼龙舞","蛾儿雪柳黄金缕","笑语盈盈暗香去","众里寻他千百度","蓦然回首","那人却在","灯火阑珊处"], notes:"众里寻他千百度蓦然回首——治学第三境界。", type:"词", style:"青玉案", tags:["元宵","寻觅","哲理"], creativeStyle:"婉约" },
+  { id:"p030", title:"破阵子·为陈同甫赋壮词以寄之", author:"辛弃疾", dynasty:"宋", content:["醉里挑灯看剑","梦回吹角连营","八百里分麾下炙","五十弦翻塞外声","沙场秋点兵","马作的卢飞快","弓如霹雳弦惊","了却君王天下事","赢得生前身后名","可怜白发生"], notes:"梦中沙场意气风发，现实白发令人唏嘘。", type:"词", style:"破阵子", tags:["豪放","报国","壮志未酬"], creativeStyle:"豪放" },
+  { id:"p031", title:"永遇乐·京口北固亭怀古", author:"辛弃疾", dynasty:"宋", content:["千古江山","英雄无觅","孙仲谋处","舞榭歌台","风流总被","雨打风吹去","斜阳草树","寻常巷陌","人道寄奴曾住","想当年","金戈铁马","气吞万里如虎","元嘉草草","封狼居胥","赢得仓皇北顾","四十三年","望中犹记","烽火扬州路","可堪回首","佛狸祠下","一片神鸦社鼓","凭谁问","廉颇老矣","尚能饭否"], notes:"用典密集抒发报国无门之悲愤。", type:"词", style:"永遇乐", tags:["怀古","爱国","用典"], creativeStyle:"豪放" },
+  { id:"p032", title:"雨霖铃·寒蝉凄切", author:"柳永", dynasty:"宋", content:["寒蝉凄切","对长亭晚","骤雨初歇","都门帐饮无绪","留恋处","兰舟催发","执手相看泪眼","竟无语凝噎","念去去","千里烟波","暮霭沉沉楚天阔","多情自古伤离别","更那堪","冷落清秋节","今宵酒醒何处","杨柳岸","晓风残月","此去经年","应是良辰好景虚设","便纵有","千种风情","更与何人说"], notes:"杨柳岸晓风残月——婉约词名片。", type:"词", style:"雨霖铃", tags:["婉约","离别","秋天"], creativeStyle:"婉约" },
+  { id:"p033", title:"望岳", author:"杜甫", dynasty:"唐", content:["岱宗夫如何","齐鲁青未了","造化钟神秀","阴阳割昏晓","荡胸生曾云","决眦入归鸟","会当凌绝顶","一览众山小"], notes:"会当凌绝顶一览众山小——激励勇攀高峰。", type:"诗", style:"五言律诗", tags:["壮志","泰山","山水"], creativeStyle:"豪放" },
+  { id:"p034", title:"乌衣巷", author:"刘禹锡", dynasty:"唐", content:["朱雀桥边野草花","乌衣巷口夕阳斜","旧时王谢堂前燕","飞入寻常百姓家"], notes:"燕子见证历史兴衰，沧海桑田。", type:"诗", style:"七言绝句", tags:["怀古","兴衰","金陵"], creativeStyle:"怀古" },
+  { id:"p035", title:"锦瑟", author:"李商隐", dynasty:"唐", content:["锦瑟无端五十弦","一弦一柱思华年","庄生晓梦迷蝴蝶","望帝春心托杜鹃","沧海月明珠有泪","蓝田日暖玉生烟","此情可待成追忆","只是当时已惘然"], notes:"意象朦胧华美，诗歌史上最著名难解之作。", type:"诗", style:"七言律诗", tags:["朦胧","爱情","典故"], creativeStyle:"婉约" },
+  { id:"p036", title:"无题·相见时难别亦难", author:"李商隐", dynasty:"唐", content:["相见时难别亦难","东风无力百花残","春蚕到死丝方尽","蜡炬成灰泪始干","晓镜但愁云鬓改","夜吟应觉月光寒","蓬山此去无多路","青鸟殷勤为探看"], notes:"春蚕到死丝方尽蜡炬成灰泪始干——爱情誓言的极致。", type:"诗", style:"七言律诗", tags:["爱情","离别","执着"], creativeStyle:"爱情" },
+  { id:"p037", title:"山行", author:"杜牧", dynasty:"唐", content:["远上寒山石径斜","白云生处有人家","停车坐爱枫林晚","霜叶红于二月花"], notes:"霜叶红于二月花——秋景盛过春日。", type:"诗", style:"七言绝句", tags:["秋景","枫叶","明丽"], creativeStyle:"田园" },
+  { id:"p038", title:"清明", author:"杜牧", dynasty:"唐", content:["清明时节雨纷纷","路上行人欲断魂","借问酒家何处有","牧童遥指杏花村"], notes:"杏花村成为后世酒家代名词。", type:"诗", style:"七言绝句", tags:["清明","行旅","问答"], creativeStyle:"田园" },
+  { id:"p039", title:"夜雨寄北", author:"李商隐", dynasty:"唐", content:["君问归期未有期","巴山夜雨涨秋池","何当共剪西窗烛","却话巴山夜雨时"], notes:"以未来重逢安慰当下离别。", type:"诗", style:"七言绝句", tags:["思念","雨夜","时空"], creativeStyle:"思乡" },
+  { id:"p040", title:"滁州西涧", author:"韦应物", dynasty:"唐", content:["独怜幽草涧边生","上有黄鹂深树鸣","春潮带雨晚来急","野渡无人舟自横"], notes:"无人舟自横——山水诗动静结合经典。", type:"诗", style:"七言绝句", tags:["山水","闲适","自然"], creativeStyle:"田园" },
+  { id:"p041", title:"江南春", author:"杜牧", dynasty:"唐", content:["千里莺啼绿映红","水村山郭酒旗风","南朝四百八十寺","多少楼台烟雨中"], notes:"宏大视野展现江南春色。", type:"诗", style:"七言绝句", tags:["江南","春景","怀古"], creativeStyle:"田园" },
+  { id:"p042", title:"过零丁洋", author:"文天祥", dynasty:"宋", content:["辛苦遭逢起一经","干戈寥落四周星","山河破碎风飘絮","身世浮沉雨打萍","惶恐滩头说惶恐","零丁洋里叹零丁","人生自古谁无死","留取丹心照汗青"], notes:"人生自古谁无死留取丹心照汗青——气节千古。", type:"诗", style:"七言律诗", tags:["爱国","气节","生死"], creativeStyle:"豪放" },
+  { id:"p043", title:"己亥杂诗·其五", author:"龚自珍", dynasty:"清", content:["浩荡离愁白日斜","吟鞭东指即天涯","落红不是无情物","化作春泥更护花"], notes:"落红不是无情物化作春泥更护花——奉献精神。", type:"诗", style:"七言绝句", tags:["奉献","离别"], creativeStyle:"哲理" },
+  { id:"p044", title:"竹石", author:"郑燮", dynasty:"清", content:["咬定青山不放松","立根原在破岩中","千磨万击还坚劲","任尔东西南北风"], notes:"以竹喻人歌颂坚韧品格。", type:"诗", style:"七言绝句", tags:["咏物","坚韧"], creativeStyle:"哲理" },
+  { id:"p045", title:"蜀道难·节选", author:"李白", dynasty:"唐", content:["噫吁嚱","危乎高哉","蜀道之难","难于上青天","蚕丛及鱼凫","开国何茫然","尔来四万八千岁","不与秦塞通人烟","西当太白有鸟道","可以横绝峨眉巅","地崩山摧壮士死","然后天梯石栈相钩连"], notes:"极度夸张写蜀道艰险，气势磅礴。", type:"诗", style:"乐府", tags:["豪放","行旅","山水"], creativeStyle:"豪放" },
+  { id:"p046", title:"将进酒·节选", author:"李白", dynasty:"唐", content:["君不见黄河之水天上来","奔流到海不复回","君不见高堂明镜悲白发","朝如青丝暮成雪","人生得意须尽欢","莫使金樽空对月","天生我材必有用","千金散尽还复来"], notes:"天生我材必有用——自信豪放极致表达。", type:"诗", style:"乐府", tags:["豪放","饮酒","人生"], creativeStyle:"豪放" },
+  { id:"p047", title:"行路难·节选", author:"李白", dynasty:"唐", content:["金樽清酒斗十千","玉盘珍羞直万钱","停杯投箸不能食","拔剑四顾心茫然","欲渡黄河冰塞川","将登太行雪满山","闲来垂钓碧溪上","忽复乘舟梦日边","行路难","行路难","多歧路","今安在","长风破浪会有时","直挂云帆济沧海"], notes:"长风破浪会有时直挂云帆济沧海——困境中坚定信念。", type:"诗", style:"乐府", tags:["豪放","困境","信念"], creativeStyle:"豪放" },
+  { id:"p048", title:"茅屋为秋风所破歌", author:"杜甫", dynasty:"唐", content:["八月秋高风怒号","卷我屋上三重茅","茅飞渡江洒江郊","高者挂罥长林梢","低者飘转沉塘坳","南村群童欺我老无力","忍能对面为盗贼","公然抱茅入竹去","唇焦口燥呼不得","归来倚杖自叹息","俄顷风定云墨色","秋天漠漠向昏黑","布衾多年冷似铁","娇儿恶卧踏里裂","床头屋漏无干处","雨脚如麻未断绝","自经丧乱少睡眠","长夜沾湿何由彻","安得广厦千万间","大庇天下寒士俱欢颜","风雨不动安如山","呜呼","何时眼前突兀见此屋","吾庐独破受冻死亦足"], notes:"安得广厦千万间大庇天下寒士俱欢颜——博大胸怀。", type:"诗", style:"乐府", tags:["忧民","社会","仁爱"], creativeStyle:"豪放" },
+  { id:"p049", title:"浣溪沙·一曲新词酒一杯", author:"晏殊", dynasty:"宋", content:["一曲新词酒一杯","去年天气旧亭台","夕阳西下几时回","无可奈何花落去","似曾相识燕归来","小园香径独徘徊"], notes:"无可奈何花落去似曾相识燕归来——工整哲理。", type:"词", style:"浣溪沙", tags:["婉约","伤春","哲理"], creativeStyle:"婉约" },
+  { id:"p050", title:"蝶恋花·庭院深深深几许", author:"欧阳修", dynasty:"宋", content:["庭院深深深几许","杨柳堆烟","帘幕无重数","玉勒雕鞍游冶处","楼高不见章台路","雨横风狂三月暮","门掩黄昏","无计留春住","泪眼问花花不语","乱红飞过秋千去"], notes:"泪眼问花花不语乱红飞过秋千去——闺怨极致。", type:"词", style:"蝶恋花", tags:["婉约","闺怨","伤春"], creativeStyle:"婉约" },
+  { id:"p051", title:"龟虽寿", author:"曹操", dynasty:"汉", content:["神龟虽寿","犹有竟时","腾蛇乘雾","终为土灰","老骥伏枥","志在千里","烈士暮年","壮心不已","盈缩之期","不但在天","养怡之福","可得永年"], notes:"老骥伏枥志在千里——老当益壮。", type:"诗", style:"四言古诗", tags:["励志","进取"], creativeStyle:"豪放" },
+  { id:"p052", title:"饮酒·其五", author:"陶渊明", dynasty:"晋", content:["结庐在人境","而无车马喧","问君何能尔","心远地自偏","采菊东篱下","悠然见南山","山气日夕佳","飞鸟相与还","此中有真意","欲辨已忘言"], notes:"采菊东篱下悠然见南山——田园诗巅峰。", type:"诗", style:"五言古诗", tags:["田园","隐逸","自然"], creativeStyle:"田园" },
+  // 新增诗词 (p053-p200)
+  { id:"p053", title:"送元二使安西", author:"王维", dynasty:"唐", content:["渭城朝雨浥轻尘","客舍青青柳色新","劝君更尽一杯酒","西出阳关无故人"], notes:"劝君更尽一杯酒西出阳关无故人——深情送别。", type:"诗", style:"七言绝句", tags:["送别","友情","边塞"], creativeStyle:"送别" },
+  { id:"p054", title:"早发白帝城", author:"李白", dynasty:"唐", content:["朝辞白帝彩云间","千里江陵一日还","两岸猿声啼不住","轻舟已过万重山"], notes:"轻舟已过万重山——豪迈畅快。", type:"诗", style:"七言绝句", tags:["行旅","山水","豪放"], creativeStyle:"豪放" },
+  { id:"p055", title:"望天门山", author:"李白", dynasty:"唐", content:["天门中断楚江开","碧水东流至此回","两岸青山相对出","孤帆一片日边来"], notes:"雄奇壮丽山水画卷。", type:"诗", style:"七言绝句", tags:["山水","壮丽"], creativeStyle:"豪放" },
+  { id:"p056", title:"别董大", author:"高适", dynasty:"唐", content:["千里黄云白日曛","北风吹雁雪纷纷","莫愁前路无知己","天下谁人不识君"], notes:"莫愁前路无知己天下谁人不识君——豪迈送别。", type:"诗", style:"七言绝句", tags:["送别","豪迈","友情"], creativeStyle:"送别" },
+  { id:"p057", title:"从军行", author:"王昌龄", dynasty:"唐", content:["青海长云暗雪山","孤城遥望玉门关","黄沙百战穿金甲","不破楼兰终不还"], notes:"不破楼兰终不还——将士报国决心。", type:"诗", style:"七言绝句", tags:["边塞","战争","报国"], creativeStyle:"边塞" },
+  { id:"p058", title:"芙蓉楼送辛渐", author:"王昌龄", dynasty:"唐", content:["寒雨连江夜入吴","平明送客楚山孤","洛阳亲友如相问","一片冰心在玉壶"], notes:"一片冰心在玉壶——高洁品格。", type:"诗", style:"七言绝句", tags:["送别","品格","友情"], creativeStyle:"送别" },
+  { id:"p059", title:"逢入京使", author:"岑参", dynasty:"唐", content:["故园东望路漫漫","双袖龙钟泪不干","马上相逢无纸笔","凭君传语报平安"], notes:"马上相逢无纸笔凭君传语报平安——边塞思乡。", type:"诗", style:"七言绝句", tags:["边塞","思乡"], creativeStyle:"边塞" },
+  { id:"p060", title:"白雪歌送武判官归京", author:"岑参", dynasty:"唐", content:["北风卷地白草折","胡天八月即飞雪","忽如一夜春风来","千树万树梨花开","散入珠帘湿罗幕","狐裘不暖锦衾薄","将军角弓不得控","都护铁衣冷难着","瀚海阑干百丈冰","愁云惨淡万里凝"], notes:"忽如一夜春风来千树万树梨花开——边塞雪景绝唱。", type:"诗", style:"乐府", tags:["边塞","雪景","壮丽"], creativeStyle:"边塞" },
+  { id:"p061", title:"春夜喜雨", author:"杜甫", dynasty:"唐", content:["好雨知时节","当春乃发生","随风潜入夜","润物细无声","野径云俱黑","江船火独明","晓看红湿处","花重锦官城"], notes:"随风潜入夜润物细无声——春雨之德。", type:"诗", style:"五言律诗", tags:["春天","雨水","自然"], creativeStyle:"田园" },
+  { id:"p062", title:"闻官军收河南河北", author:"杜甫", dynasty:"唐", content:["剑外忽传收蓟北","初闻涕泪满衣裳","却看妻子愁何在","漫卷诗书喜欲狂","白日放歌须纵酒","青春作伴好还乡","即从巴峡穿巫峡","便下襄阳向洛阳"], notes:"杜甫生平第一快诗——听闻收復失地狂喜。", type:"诗", style:"七言律诗", tags:["爱国","喜悦","战争"], creativeStyle:"豪放" },
+  { id:"p063", title:"赠汪伦", author:"李白", dynasty:"唐", content:["李白乘舟将欲行","忽闻岸上踏歌声","桃花潭水深千尺","不及汪伦送我情"], notes:"桃花潭水深千尺不及汪伦送我情。", type:"诗", style:"七言绝句", tags:["送别","友情"], creativeStyle:"送别" },
+  { id:"p064", title:"独坐敬亭山", author:"李白", dynasty:"唐", content:["众鸟高飞尽","孤云独去闲","相看两不厌","只有敬亭山"], notes:"相看两不厌只有敬亭山——物我两忘。", type:"诗", style:"五言绝句", tags:["孤独","山水","闲适"], creativeStyle:"田园" },
+  { id:"p065", title:"渡汉江", author:"宋之问", dynasty:"唐", content:["岭外音书断","经冬复历春","近乡情更怯","不敢问来人"], notes:"近乡情更怯——思乡心情复杂微妙。", type:"诗", style:"五言绝句", tags:["思乡","羁旅"], creativeStyle:"思乡" },
+  { id:"p066", title:"登高", author:"杜甫", dynasty:"唐", content:["风急天高猿啸哀","渚清沙白鸟飞回","无边落木萧萧下","不尽长江滚滚来","万里悲秋常作客","百年多病独登台","艰难苦恨繁霜鬓","潦倒新停浊酒杯"], notes:"无边落木萧萧下不尽长江滚滚来——七律冠冕。", type:"诗", style:"七言律诗", tags:["秋景","悲秋","羁旅"], creativeStyle:"婉约" },
+  { id:"p067", title:"凉州词二首·其一", author:"王之涣", dynasty:"唐", content:["黄河远上白云间","一片孤城万仞山","羌笛何须怨杨柳","春风不度玉门关"], notes:"羌笛何须怨杨柳春风不度玉门关——边塞苍凉。", type:"诗", style:"七言绝句", tags:["边塞","苍凉","思乡"], creativeStyle:"边塞" },
+  { id:"p068", title:"回乡偶书", author:"贺知章", dynasty:"唐", content:["少小离家老大回","乡音无改鬓毛衰","儿童相见不相识","笑问客从何处来"], notes:"儿童相见不相识笑问客从何处来——人生感慨。", type:"诗", style:"七言绝句", tags:["思乡","人生","感慨"], creativeStyle:"思乡" },
+  { id:"p069", title:"咏柳", author:"贺知章", dynasty:"唐", content:["碧玉妆成一树高","万条垂下绿丝绦","不知细叶谁裁出","二月春风似剪刀"], notes:"不知细叶谁裁出二月春风似剪刀——巧思妙喻。", type:"诗", style:"七言绝句", tags:["咏物","春天","自然"], creativeStyle:"田园" },
+  { id:"p070", title:"凉州词·葡萄美酒", author:"王翰", dynasty:"唐", content:["葡萄美酒夜光杯","欲饮琵琶马上催","醉卧沙场君莫笑","古来征战几人回"], notes:"醉卧沙场君莫笑——视死如归豪情。", type:"诗", style:"七言绝句", tags:["边塞","豪放","悲壮"], creativeStyle:"边塞" },
+  { id:"p071", title:"蜀相", author:"杜甫", dynasty:"唐", content:["丞相祠堂何处寻","锦官城外柏森森","映阶碧草自春色","隔叶黄鹂空好音","三顾频频天下计","两朝开济老臣心","出师未捷身先死","长使英雄泪满襟"], notes:"出师未捷身先死长使英雄泪满襟——千古遗憾。", type:"诗", style:"七言律诗", tags:["怀古","英雄","爱国"], creativeStyle:"怀古" },
+  { id:"p072", title:"钱塘湖春行", author:"白居易", dynasty:"唐", content:["孤山寺北贾亭西","水面初平云脚低","几处早莺争暖树","谁家新燕啄春泥","乱花渐欲迷人眼","浅草才能没马蹄","最爱湖东行不足","绿杨阴里白沙堤"], notes:"乱花渐欲迷人眼浅草才能没马蹄——春日生机。", type:"诗", style:"七言律诗", tags:["春天","西湖","山水"], creativeStyle:"田园" },
+  { id:"p073", title:"琵琶行·节选", author:"白居易", dynasty:"唐", content:["千呼万唤始出来","犹抱琵琶半遮面","转轴拨弦三两声","未成曲调先有情","弦弦掩抑声声思","似诉平生不得志","低眉信手续续弹","说尽心中无限事","大弦嘈嘈如急雨","小弦切切如私语","嘈嘈切切错杂弹","大珠小珠落玉盘"], notes:"大珠小珠落玉盘——音乐描写绝唱。", type:"诗", style:"乐府", tags:["音乐","叙事","感怀"], creativeStyle:"婉约" },
+  { id:"p074", title:"长恨歌·节选", author:"白居易", dynasty:"唐", content:["汉皇重色思倾国","御宇多年求不得","杨家有女初长成","养在深闺人未识","天生丽质难自弃","一朝选在君王侧","回眸一笑百媚生","六宫粉黛无颜色","在天愿作比翼鸟","在地愿为连理枝","天长地久有时尽","此恨绵绵无绝期"], notes:"天长地久有时尽此恨绵绵无绝期——长生殿悲歌。", type:"诗", style:"乐府", tags:["爱情","叙事","感怀"], creativeStyle:"爱情" },
+  { id:"p075", title:"赤壁", author:"杜牧", dynasty:"唐", content:["折戟沉沙铁未销","自将磨洗认前朝","东风不与周郎便","铜雀春深锁二乔"], notes:"以小见大咏史佳作。", type:"诗", style:"七言绝句", tags:["怀古","赤壁","历史"], creativeStyle:"怀古" },
+  { id:"p076", title:"泊秦淮", author:"杜牧", dynasty:"唐", content:["烟笼寒水月笼沙","夜泊秦淮近酒家","商女不知亡国恨","隔江犹唱后庭花"], notes:"商女不知亡国恨隔江犹唱后庭花——借古讽今。", type:"诗", style:"七言绝句", tags:["怀古","讽刺","历史"], creativeStyle:"怀古" },
+  { id:"p077", title:"乐游原", author:"李商隐", dynasty:"唐", content:["向晚意不适","驱车登古原","夕阳无限好","只是近黄昏"], notes:"夕阳无限好只是近黄昏——迟暮之美。", type:"诗", style:"五言绝句", tags:["哲理","黄昏","感慨"], creativeStyle:"哲理" },
+  { id:"p078", title:"忆江南", author:"白居易", dynasty:"唐", content:["江南好","风景旧曾谙","日出江花红胜火","春来江水绿如蓝","能不忆江南"], notes:"日出江花红胜火春来江水绿如蓝——江南最美写照。", type:"词", style:"忆江南", tags:["江南","风景","回忆"], creativeStyle:"田园" },
+  { id:"p079", title:"观沧海", author:"曹操", dynasty:"汉", content:["东临碣石","以观沧海","水何澹澹","山岛竦峙","树木丛生","百草丰茂","秋风萧瑟","洪波涌起","日月之行","若出其中","星汉灿烂","若出其里","幸甚至哉","歌以咏志"], notes:"日月之行若出其中星汉灿烂若出其里——大海壮阔。", type:"诗", style:"四言古诗", tags:["山水","壮志","自然"], creativeStyle:"豪放" },
+  { id:"p080", title:"敕勒歌", author:"佚名", dynasty:"北朝", content:["敕勒川","阴山下","天似穹庐","笼盖四野","天苍苍","野茫茫","风吹草低见牛羊"], notes:"风吹草低见牛羊——草原风光经典。", type:"诗", style:"乐府", tags:["草原","自然","豪放"], creativeStyle:"边塞" },
+  { id:"p081", title:"木兰辞·节选", author:"佚名", dynasty:"北朝", content:["唧唧复唧唧","木兰当户织","不闻机杼声","唯闻女叹息","问女何所思","问女何所忆","女亦无所思","女亦无所忆","昨夜见军帖","可汗大点兵","军书十二卷","卷卷有爷名","阿爷无大儿","木兰无长兄","愿为市鞍马","从此替爷征","万里赴戎机","关山度若飞","朔气传金柝","寒光照铁衣","将军百战死","壮士十年归"], notes:"万里赴戎机关山度若飞——巾帼英雄。", type:"诗", style:"乐府", tags:["战争","女性","豪放"], creativeStyle:"边塞" },
+  { id:"p082", title:"登幽州台歌", author:"陈子昂", dynasty:"唐", content:["前不见古人","后不见来者","念天地之悠悠","独怆然而涕下"], notes:"前不见古人后不见来者——孤独千古。", type:"诗", style:"五言古诗", tags:["怀古","孤独","感慨"], creativeStyle:"怀古" },
+  { id:"p083", title:"渡荆门送别", author:"李白", dynasty:"唐", content:["渡远荆门外","来从楚国游","山随平野尽","江入大荒流","月下飞天镜","云生结海楼","仍怜故乡水","万里送行舟"], notes:"山随平野尽江入大荒流——壮阔山水。", type:"诗", style:"五言律诗", tags:["送别","山水","行旅"], creativeStyle:"送别" },
+  { id:"p084", title:"月下独酌", author:"李白", dynasty:"唐", content:["花间一壶酒","独酌无相亲","举杯邀明月","对影成三人","月既不解饮","影徒随我身","暂伴月将影","行乐须及春"], notes:"举杯邀明月对影成三人——孤独浪漫。", type:"诗", style:"五言古诗", tags:["孤独","明月","饮酒"], creativeStyle:"豪放" },
+  { id:"p085", title:"送友人", author:"李白", dynasty:"唐", content:["青山横北郭","白水绕东城","此地一为别","孤蓬万里征","浮云游子意","落日故人情","挥手自兹去","萧萧班马鸣"], notes:"浮云游子意落日故人情——送别经典。", type:"诗", style:"五言律诗", tags:["送别","友情"], creativeStyle:"送别" },
+  { id:"p086", title:"黄鹤楼", author:"崔颢", dynasty:"唐", content:["昔人已乘黄鹤去","此地空余黄鹤楼","黄鹤一去不复返","白云千载空悠悠","晴川历历汉阳树","芳草萋萋鹦鹉洲","日暮乡关何处是","烟波江上使人愁"], notes:"昔人已乘黄鹤去白云千载空悠悠——李白搁笔。", type:"诗", style:"七言律诗", tags:["怀古","思乡","黄鹤楼"], creativeStyle:"怀古" },
+  { id:"p087", title:"使至塞上", author:"王维", dynasty:"唐", content:["单车欲问边","属国过居延","征蓬出汉塞","归雁入胡天","大漠孤烟直","长河落日圆","萧关逢候骑","都护在燕然"], notes:"大漠孤烟直长河落日圆——边塞画面千古。", type:"诗", style:"五言律诗", tags:["边塞","壮丽","山水"], creativeStyle:"边塞" },
+  { id:"p088", title:"山居秋暝", author:"王维", dynasty:"唐", content:["空山新雨后","天气晚来秋","明月松间照","清泉石上流","竹喧归浣女","莲动下渔舟","随意春芳歇","王孙自可留"], notes:"明月松间照清泉石上流——山水诗极致。", type:"诗", style:"五言律诗", tags:["山水","秋天","隐逸"], creativeStyle:"田园" },
+  { id:"p089", title:"鸟鸣涧", author:"王维", dynasty:"唐", content:["人闲桂花落","夜静春山空","月出惊山鸟","时鸣春涧中"], notes:"月出惊山鸟时鸣春涧中——动静相生。", type:"诗", style:"五言绝句", tags:["山水","自然","春天"], creativeStyle:"田园" },
+  { id:"p090", title:"鹿柴", author:"王维", dynasty:"唐", content:["空山不见人","但闻人语响","返景入深林","复照青苔上"], notes:"空山不见人但闻人语响——禅意深远。", type:"诗", style:"五言绝句", tags:["山水","禅意","自然"], creativeStyle:"田园" },
+  { id:"p091", title:"竹里馆", author:"王维", dynasty:"唐", content:["独坐幽篁里","弹琴复长啸","深林人不知","明月来相照"], notes:"深林人不知明月来相照——闲适自在。", type:"诗", style:"五言绝句", tags:["隐逸","闲适","自然"], creativeStyle:"田园" },
+  { id:"p092", title:"过故人庄", author:"孟浩然", dynasty:"唐", content:["故人具鸡黍","邀我至田家","绿树村边合","青山郭外斜","开轩面场圃","把酒话桑麻","待到重阳日","还来就菊花"], notes:"开轩面场圃把酒话桑麻——田园生活画卷。", type:"诗", style:"五言律诗", tags:["田园","友情","隐逸"], creativeStyle:"田园" },
+  { id:"p093", title:"宿建德江", author:"孟浩然", dynasty:"唐", content:["移舟泊烟渚","日暮客愁新","野旷天低树","江清月近人"], notes:"野旷天低树江清月近人——羁旅愁思。", type:"诗", style:"五言绝句", tags:["羁旅","秋景","思乡"], creativeStyle:"思乡" },
+  { id:"p094", title:"望月怀远", author:"张九龄", dynasty:"唐", content:["海上生明月","天涯共此时","情人怨遥夜","竟夕起相思","灭烛怜光满","披衣觉露滋","不堪盈手赠","还寝梦佳期"], notes:"海上生明月天涯共此时——中秋名句。", type:"诗", style:"五言律诗", tags:["明月","思亲","中秋"], creativeStyle:"思乡" },
+  { id:"p095", title:"次北固山下", author:"王湾", dynasty:"唐", content:["客路青山外","行舟绿水前","潮平两岸阔","风正一帆悬","海日生残夜","江春入旧年","乡书何处达","归雁洛阳边"], notes:"海日生残夜江春入旧年——盛唐气象。", type:"诗", style:"五言律诗", tags:["羁旅","山水","思乡"], creativeStyle:"思乡" },
+  { id:"p096", title:"相思", author:"王维", dynasty:"唐", content:["红豆生南国","春来发几枝","愿君多采撷","此物最相思"], notes:"此物最相思——含蓄深情。", type:"诗", style:"五言绝句", tags:["爱情","友情","含蓄"], creativeStyle:"爱情" },
+  { id:"p097", title:"嫦娥", author:"李商隐", dynasty:"唐", content:["云母屏风烛影深","长河渐落晓星沉","嫦娥应悔偷灵药","碧海青天夜夜心"], notes:"嫦娥应悔偷灵药碧海青天夜夜心——月宫孤寂。", type:"诗", style:"七言绝句", tags:["神话","孤独","明月"], creativeStyle:"婉约" },
+  { id:"p098", title:"离思", author:"元稹", dynasty:"唐", content:["曾经沧海难为水","除却巫山不是云","取次花丛懒回顾","半缘修道半缘君"], notes:"曾经沧海难为水除却巫山不是云——至爱深情。", type:"诗", style:"七言绝句", tags:["爱情","哲理","悼亡"], creativeStyle:"爱情" },
+  { id:"p099", title:"题都城南庄", author:"崔护", dynasty:"唐", content:["去年今日此门中","人面桃花相映红","人面不知何处去","桃花依旧笑春风"], notes:"人面不知何处去桃花依旧笑春风——物是人非。", type:"诗", style:"七言绝句", tags:["爱情","感慨","春天"], creativeStyle:"爱情" },
+  { id:"p100", title:"南园十三首·其五", author:"李贺", dynasty:"唐", content:["男儿何不带吴钩","收取关山五十州","请君暂上凌烟阁","若个书生万户侯"], notes:"男儿何不带吴钩收取关山五十州——投笔从戎。", type:"诗", style:"七言绝句", tags:["报国","豪放","壮志"], creativeStyle:"豪放" },
+  { id:"p101", title:"马诗", author:"李贺", dynasty:"唐", content:["大漠沙如雪","燕山月似钩","何当金络脑","快走踏清秋"], notes:"何当金络脑快走踏清秋——怀才不遇。", type:"诗", style:"五言绝句", tags:["咏物","壮志","感慨"], creativeStyle:"豪放" },
+  { id:"p102", title:"秋夕", author:"杜牧", dynasty:"唐", content:["银烛秋光冷画屏","轻罗小扇扑流萤","天阶夜色凉如水","卧看牵牛织女星"], notes:"天阶夜色凉如水卧看牵牛织女星——秋夜宫怨。", type:"诗", style:"七言绝句", tags:["秋天","宫怨","婉约"], creativeStyle:"婉约" },
+  { id:"p103", title:"赠刘景文", author:"苏轼", dynasty:"宋", content:["荷尽已无擎雨盖","菊残犹有傲霜枝","一年好景君须记","正是橙黄橘绿时"], notes:"一年好景君须记正是橙黄橘绿时——秋景胜春朝。", type:"诗", style:"七言绝句", tags:["哲理","秋天","友情"], creativeStyle:"哲理" },
+  { id:"p104", title:"惠崇春江晚景", author:"苏轼", dynasty:"宋", content:["竹外桃花三两枝","春江水暖鸭先知","蒌蒿满地芦芽短","正是河豚欲上时"], notes:"春江水暖鸭先知——生活哲理入诗。", type:"诗", style:"七言绝句", tags:["春天","哲理","自然"], creativeStyle:"田园" },
+  { id:"p105", title:"六月二十七日望湖楼醉书", author:"苏轼", dynasty:"宋", content:["黑云翻墨未遮山","白雨跳珠乱入船","卷地风来忽吹散","望湖楼下水如天"], notes:"白雨跳珠乱入船——暴雨瞬间的生动描写。", type:"诗", style:"七言绝句", tags:["山水","自然","壮丽"], creativeStyle:"豪放" },
+  { id:"p106", title:"春日", author:"朱熹", dynasty:"宋", content:["胜日寻芳泗水滨","无边光景一时新","等闲识得东风面","万紫千红总是春"], notes:"等闲识得东风面万紫千红总是春——哲理春景。", type:"诗", style:"七言绝句", tags:["春天","哲理","自然"], creativeStyle:"哲理" },
+  { id:"p107", title:"观书有感", author:"朱熹", dynasty:"宋", content:["半亩方塘一鉴开","天光云影共徘徊","问渠那得清如许","为有源头活水来"], notes:"问渠那得清如许为有源头活水来——读书哲理。", type:"诗", style:"七言绝句", tags:["哲理","读书","自然"], creativeStyle:"哲理" },
+  { id:"p108", title:"游山西村", author:"陆游", dynasty:"宋", content:["莫笑农家腊酒浑","丰年留客足鸡豚","山重水复疑无路","柳暗花明又一村","箫鼓追随春社近","衣冠简朴古风存","从今若许闲乘月","拄杖无时夜叩门"], notes:"山重水复疑无路柳暗花明又一村——绝处逢生。", type:"诗", style:"七言律诗", tags:["田园","哲理","自然"], creativeStyle:"田园" },
+  { id:"p109", title:"十一月四日风雨大作", author:"陆游", dynasty:"宋", content:["僵卧孤村不自哀","尚思为国戍轮台","夜阑卧听风吹雨","铁马冰河入梦来"], notes:"夜阑卧听风吹雨铁马冰河入梦来——老骥伏枥。", type:"诗", style:"七言绝句", tags:["爱国","壮志","报国"], creativeStyle:"豪放" },
+  { id:"p110", title:"秋夜将晓出篱门迎凉有感", author:"陆游", dynasty:"宋", content:["三万里河东入海","五千仞岳上摩天","遗民泪尽胡尘里","南望王师又一年"], notes:"遗民泪尽胡尘里南望王师又一年——悲愤。", type:"诗", style:"七言绝句", tags:["爱国","悲愤","报国"], creativeStyle:"豪放" },
+  { id:"p111", title:"小池", author:"杨万里", dynasty:"宋", content:["泉眼无声惜细流","树阴照水爱晴柔","小荷才露尖尖角","早有蜻蜓立上头"], notes:"小荷才露尖尖角早有蜻蜓立上头——初夏生机。", type:"诗", style:"七言绝句", tags:["夏天","自然","田园"], creativeStyle:"田园" },
+  { id:"p112", title:"晓出净慈寺送林子方", author:"杨万里", dynasty:"宋", content:["毕竟西湖六月中","风光不与四时同","接天莲叶无穷碧","映日荷花别样红"], notes:"接天莲叶无穷碧映日荷花别样红——西湖夏景。", type:"诗", style:"七言绝句", tags:["夏天","西湖","自然"], creativeStyle:"田园" },
+  { id:"p113", title:"四时田园杂兴·其三十一", author:"范成大", dynasty:"宋", content:["昼出耘田夜绩麻","村庄儿女各当家","童孙未解供耕织","也傍桑阴学种瓜"], notes:"童孙未解供耕织也傍桑阴学种瓜——田园童趣。", type:"诗", style:"七言绝句", tags:["田园","劳动","童趣"], creativeStyle:"田园" },
+  { id:"p114", title:"春日偶成", author:"程颢", dynasty:"宋", content:["云淡风轻近午天","傍花随柳过前川","时人不识余心乐","将谓偷闲学少年"], notes:"时人不识余心乐将谓偷闲学少年——闲适之乐。", type:"诗", style:"七言绝句", tags:["春天","闲适","哲理"], creativeStyle:"哲理" },
+  { id:"p115", title:"村居", author:"高鼎", dynasty:"清", content:["草长莺飞二月天","拂堤杨柳醉春烟","儿童散学归来早","忙趁东风放纸鸢"], notes:"儿童散学归来早忙趁东风放纸鸢——春日童趣。", type:"诗", style:"七言绝句", tags:["春天","田园","童趣"], creativeStyle:"田园" },
+  { id:"p116", title:"墨梅", author:"王冕", dynasty:"元", content:["吾家洗砚池头树","朵朵花开淡墨痕","不要人夸好颜色","只留清气满乾坤"], notes:"不要人夸好颜色只留清气满乾坤——高洁品格。", type:"诗", style:"七言绝句", tags:["咏物","品格","清高"], creativeStyle:"哲理" },
+  { id:"p117", title:"石灰吟", author:"于谦", dynasty:"明", content:["千锤万凿出深山","烈火焚烧若等闲","粉骨碎身浑不怕","要留清白在人间"], notes:"粉骨碎身浑不怕要留清白在人间——刚烈气节。", type:"诗", style:"七言绝句", tags:["咏物","品格","气节"], creativeStyle:"哲理" },
+  { id:"p118", title:"己亥杂诗·其一百二十五", author:"龚自珍", dynasty:"清", content:["九州生气恃风雷","万马齐喑究可哀","我劝天公重抖擞","不拘一格降人才"], notes:"我劝天公重抖擞不拘一格降人才——呼唤变革。", type:"诗", style:"七言绝句", tags:["爱国","改革","人才"], creativeStyle:"豪放" },
+  { id:"p119", title:"醉花阴·薄雾浓云愁永昼", author:"李清照", dynasty:"宋", content:["薄雾浓云愁永昼","瑞脑消金兽","佳节又重阳","玉枕纱厨","半夜凉初透","东篱把酒黄昏后","有暗香盈袖","莫道不销魂","帘卷西风","人比黄花瘦"], notes:"莫道不销魂帘卷西风人比黄花瘦——思念之切。", type:"词", style:"醉花阴", tags:["婉约","思念","秋天"], creativeStyle:"婉约" },
+  { id:"p120", title:"武陵春·春晚", author:"李清照", dynasty:"宋", content:["风住尘香花已尽","日晚倦梳头","物是人非事事休","欲语泪先流","闻说双溪春尚好","也拟泛轻舟","只恐双溪舴艋舟","载不动","许多愁"], notes:"只恐双溪舴艋舟载不动许多愁——愁之重量。", type:"词", style:"武陵春", tags:["婉约","愁绪","春天"], creativeStyle:"婉约" },
+  { id:"p121", title:"一剪梅·红藕香残玉簟秋", author:"李清照", dynasty:"宋", content:["红藕香残玉簟秋","轻解罗裳","独上兰舟","云中谁寄锦书来","雁字回时","月满西楼","花自飘零水自流","一种相思","两处闲愁","此情无计可消除","才下眉头","却上心头"], notes:"此情无计可消除才下眉头却上心头——思念入骨。", type:"词", style:"一剪梅", tags:["婉约","相思","秋天"], creativeStyle:"婉约" },
+  { id:"p122", title:"渔家傲·秋思", author:"范仲淹", dynasty:"宋", content:["塞下秋来风景异","衡阳雁去无留意","四面边声连角起","千嶂里","长烟落日孤城闭","浊酒一杯家万里","燕然未勒归无计","羌管悠悠霜满地","人不寐","将军白发征夫泪"], notes:"将军白发征夫泪——边塞词开山之作。", type:"词", style:"渔家傲", tags:["边塞","爱国","思乡"], creativeStyle:"边塞" },
+  { id:"p123", title:"浣溪沙·漠漠轻寒上小楼", author:"秦观", dynasty:"宋", content:["漠漠轻寒上小楼","晓阴无赖似穷秋","淡烟流水画屏幽","自在飞花轻似梦","无边丝雨细如愁","宝帘闲挂小银钩"], notes:"自在飞花轻似梦无边丝雨细如愁——婉约极致。", type:"词", style:"浣溪沙", tags:["婉约","愁绪","春天"], creativeStyle:"婉约" },
+  { id:"p124", title:"鹊桥仙·纤云弄巧", author:"秦观", dynasty:"宋", content:["纤云弄巧","飞星传恨","银汉迢迢暗度","金风玉露一相逢","便胜却人间无数","柔情似水","佳期如梦","忍顾鹊桥归路","两情若是久长时","又岂在朝朝暮暮"], notes:"两情若是久长时又岂在朝朝暮暮——爱情真谛。", type:"词", style:"鹊桥仙", tags:["爱情","七夕","哲理"], creativeStyle:"爱情" },
+  { id:"p125", title:"苏幕遮·碧云天", author:"范仲淹", dynasty:"宋", content:["碧云天","黄叶地","秋色连波","波上寒烟翠","山映斜阳天接水","芳草无情","更在斜阳外","黯乡魂","追旅思","夜夜除非","好梦留人睡","明月楼高休独倚","酒入愁肠","化作相思泪"], notes:"碧云天黄叶地秋色连波波上寒烟翠——秋色如画。", type:"词", style:"苏幕遮", tags:["秋天","思乡","婉约"], creativeStyle:"婉约" },
+  { id:"p126", title:"卜算子·咏梅", author:"陆游", dynasty:"宋", content:["驿外断桥边","寂寞开无主","已是黄昏独自愁","更著风和雨","无意苦争春","一任群芳妒","零落成泥碾作尘","只有香如故"], notes:"零落成泥碾作尘只有香如故——咏梅高洁。", type:"词", style:"卜算子", tags:["咏物","品格","孤独"], creativeStyle:"哲理" },
+  { id:"p127", title:"卜算子·我住长江头", author:"李之仪", dynasty:"宋", content:["我住长江头","君住长江尾","日日思君不见君","共饮长江水","此水几时休","此恨何时已","只愿君心似我心","定不负相思意"], notes:"日日思君不见君共饮长江水——深情相思。", type:"词", style:"卜算子", tags:["爱情","相思","婉约"], creativeStyle:"爱情" },
+  { id:"p128", title:"临江仙·滚滚长江东逝水", author:"杨慎", dynasty:"明", content:["滚滚长江东逝水","浪花淘尽英雄","是非成败转头空","青山依旧在","几度夕阳红","白发渔樵江渚上","惯看秋月春风","一壶浊酒喜相逢","古今多少事","都付笑谈中"], notes:"滚滚长江东逝水浪花淘尽英雄——历史苍茫。", type:"词", style:"临江仙", tags:["怀古","哲理","历史"], creativeStyle:"怀古" },
+  { id:"p129", title:"天净沙·秋思", author:"马致远", dynasty:"元", content:["枯藤老树昏鸦","小桥流水人家","古道西风瘦马","夕阳西下","断肠人在天涯"], notes:"枯藤老树昏鸦小桥流水人家——秋思之祖。", type:"曲", style:"天净沙", tags:["秋天","羁旅","思乡"], creativeStyle:"思乡" },
+  { id:"p130", title:"山坡羊·潼关怀古", author:"张养浩", dynasty:"元", content:["峰峦如聚","波涛如怒","山河表里潼关路","望西都","意踌躇","伤心秦汉经行处","宫阙万间都做了土","兴","百姓苦","亡","百姓苦"], notes:"兴百姓苦亡百姓苦——惊世之叹。", type:"曲", style:"山坡羊", tags:["怀古","社会","历史"], creativeStyle:"怀古" },
+  { id:"p131", title:"己亥杂诗·浩荡离愁", author:"龚自珍", dynasty:"清", content:["浩荡离愁白日斜","吟鞭东指即天涯","落红不是无情物","化作春泥更护花"], notes:"落红不是无情物化作春泥更护花——奉献精神。", type:"诗", style:"七言绝句", tags:["奉献","离别","哲理"], creativeStyle:"哲理" },
+  { id:"p132", title:"长相思·山一程", author:"纳兰性德", dynasty:"清", content:["山一程","水一程","身向榆关那畔行","夜深千帐灯","风一更","雪一更","聒碎乡心梦不成","故园无此声"], notes:"夜深千帐灯——边塞行军壮阔画面。", type:"词", style:"长相思", tags:["边塞","思乡","羁旅"], creativeStyle:"边塞" },
+  { id:"p133", title:"木兰花·拟古决绝词柬友", author:"纳兰性德", dynasty:"清", content:["人生若只如初见","何事秋风悲画扇","等闲变却故人心","却道故人心易变","骊山语罢清宵半","泪雨霖铃终不怨","何如薄幸锦衣郎","比翼连枝当日愿"], notes:"人生若只如初见——千古叹息。", type:"词", style:"木兰花", tags:["爱情","哲理","感慨"], creativeStyle:"爱情" },
+  { id:"p134", title:"浣溪沙·谁念西风独自凉", author:"纳兰性德", dynasty:"清", content:["谁念西风独自凉","萧萧黄叶闭疏窗","沉思往事立残阳","被酒莫惊春睡重","赌书消得泼茶香","当时只道是寻常"], notes:"当时只道是寻常——追忆之痛。", type:"词", style:"浣溪沙", tags:["婉约","追忆","秋天"], creativeStyle:"婉约" },
+  { id:"p135", title:"蝶恋花·出塞", author:"纳兰性德", dynasty:"清", content:["今古河山无定据","画角声中","牧马频来去","满目荒凉谁可语","西风吹老丹枫树","从前幽怨应无数","铁马金戈","青冢黄昏路","一往情深深几许","深山夕照深秋雨"], notes:"一往情深深几许深山夕照深秋雨——情深如许。", type:"词", style:"蝶恋花", tags:["边塞","怀古","感慨"], creativeStyle:"边塞" },
+  { id:"p136", title:"己亥杂诗·其五", author:"龚自珍", dynasty:"清", content:["浩荡离愁白日斜","吟鞭东指即天涯","落红不是无情物","化作春泥更护花"], notes:"落红不是无情物化作春泥更护花。", type:"诗", style:"七言绝句", tags:["奉献","离别"], creativeStyle:"哲理" },
+  { id:"p137", title:"望庐山瀑布", author:"李白", dynasty:"唐", content:["日照香炉生紫烟","遥看瀑布挂前川","飞流直下三千尺","疑是银河落九天"], notes:"飞流直下三千尺疑是银河落九天。", type:"诗", style:"七言绝句", tags:["山水","壮丽"], creativeStyle:"豪放" },
+  { id:"p138", title:"登高", author:"杜甫", dynasty:"唐", content:["风急天高猿啸哀","渚清沙白鸟飞回","无边落木萧萧下","不尽长江滚滚来","万里悲秋常作客","百年多病独登台","艰难苦恨繁霜鬓","潦倒新停浊酒杯"], notes:"无边落木萧萧下不尽长江滚滚来——七律第一。", type:"诗", style:"七言律诗", tags:["秋天","悲秋","羁旅"], creativeStyle:"婉约" },
+  { id:"p139", title:"江南逢李龟年", author:"杜甫", dynasty:"唐", content:["岐王宅里寻常见","崔九堂前几度闻","正是江南好风景","落花时节又逢君"], notes:"正是江南好风景落花时节又逢君——时代沧桑。", type:"诗", style:"七言绝句", tags:["感慨","友情","历史"], creativeStyle:"怀古" },
+  { id:"p140", title:"枫桥夜泊", author:"张继", dynasty:"唐", content:["月落乌啼霜满天","江枫渔火对愁眠","姑苏城外寒山寺","夜半钟声到客船"], notes:"姑苏城外寒山寺夜半钟声到客船——羁旅孤寂。", type:"诗", style:"七言绝句", tags:["羁旅","秋夜","孤寂"], creativeStyle:"婉约" },
+  { id:"p141", title:"逢雪宿芙蓉山主人", author:"刘长卿", dynasty:"唐", content:["日暮苍山远","天寒白屋贫","柴门闻犬吠","风雪夜归人"], notes:"柴门闻犬吠风雪夜归人——冬日山村画卷。", type:"诗", style:"五言绝句", tags:["冬天","田园","羁旅"], creativeStyle:"田园" },
+  { id:"p142", title:"寻隐者不遇", author:"贾岛", dynasty:"唐", content:["松下问童子","言师采药去","只在此山中","云深不知处"], notes:"只在此山中云深不知处——隐逸高远。", type:"诗", style:"五言绝句", tags:["隐逸","自然","问答"], creativeStyle:"田园" },
+  { id:"p143", title:"悯农·其二", author:"李绅", dynasty:"唐", content:["春种一粒粟","秋收万颗子","四海无闲田","农夫犹饿死"], notes:"四海无闲田农夫犹饿死——社会不公。", type:"诗", style:"五言绝句", tags:["社会","劳动","讽刺"], creativeStyle:"哲理" },
+  { id:"p144", title:"古朗月行·节选", author:"李白", dynasty:"唐", content:["小时不识月","呼作白玉盘","又疑瑶台镜","飞在青云端","仙人垂两足","桂树何团团","白兔捣药成","问言与谁餐"], notes:"小时不识月呼作白玉盘——童真烂漫。", type:"诗", style:"乐府", tags:["明月","童趣","自然"], creativeStyle:"田园" },
+  { id:"p145", title:"浪淘沙·其一", author:"刘禹锡", dynasty:"唐", content:["九曲黄河万里沙","浪淘风簸自天涯","如今直上银河去","同到牵牛织女家"], notes:"如今直上银河去同到牵牛织女家——浪漫想象。", type:"诗", style:"七言绝句", tags:["山水","豪放","自然"], creativeStyle:"豪放" },
+  { id:"p146", title:"浪淘沙·其七", author:"刘禹锡", dynasty:"唐", content:["八月涛声吼地来","头高数丈触山回","须臾却入海门去","卷起沙堆似雪堆"], notes:"八月涛声吼地来——钱塘潮壮观。", type:"诗", style:"七言绝句", tags:["山水","壮丽","自然"], creativeStyle:"豪放" },
+  { id:"p147", title:"竹枝词", author:"刘禹锡", dynasty:"唐", content:["杨柳青青江水平","闻郎江上踏歌声","东边日出西边雨","道是无晴却有晴"], notes:"东边日出西边雨道是无晴却有晴——谐音双关情歌。", type:"诗", style:"七言绝句", tags:["爱情","民歌","婉约"], creativeStyle:"爱情" },
+  { id:"p148", title:"大林寺桃花", author:"白居易", dynasty:"唐", content:["人间四月芳菲尽","山寺桃花始盛开","长恨春归无觅处","不知转入此中来"], notes:"长恨春归无觅处不知转入此中来——意外之喜。", type:"诗", style:"七言绝句", tags:["春天","哲理","自然"], creativeStyle:"哲理" },
+  { id:"p149", title:"暮江吟", author:"白居易", dynasty:"唐", content:["一道残阳铺水中","半江瑟瑟半江红","可怜九月初三夜","露似真珠月似弓"], notes:"一道残阳铺水中半江瑟瑟半江红——江晚如画。", type:"诗", style:"七言绝句", tags:["自然","秋天","山水"], creativeStyle:"田园" },
+  { id:"p150", title:"问刘十九", author:"白居易", dynasty:"唐", content:["绿蚁新醅酒","红泥小火炉","晚来天欲雪","能饮一杯无"], notes:"晚来天欲雪能饮一杯无——冬日邀约温情。", type:"诗", style:"五言绝句", tags:["友情","冬天","闲适"], creativeStyle:"田园" },
+  { id:"p151", title:"池上", author:"白居易", dynasty:"唐", content:["小娒撑小艇","偷采白莲回","不解藏踪迹","浮萍一道开"], notes:"小娒撑小艇偷采白莲回——童趣盎然。", type:"诗", style:"五言绝句", tags:["童趣","夏天","自然"], creativeStyle:"田园" },
+  { id:"p152", title:"小儿垂钓", author:"胡令能", dynasty:"唐", content:["蓬头稚子学垂纶","侧坐莓苔草映身","路人借问遥招手","怕得鱼惊不应人"], notes:"路人借问遥招手怕得鱼惊不应人——专注童真。", type:"诗", style:"七言绝句", tags:["童趣","田园","生活"], creativeStyle:"田园" },
+  { id:"p153", title:"江畔独步寻花", author:"杜甫", dynasty:"唐", content:["黄四娘家花满蹊","千朵万朵压枝低","留连戏蝶时时舞","自在娇莺恰恰啼"], notes:"留连戏蝶时时舞自在娇莺恰恰啼——春日繁盛。", type:"诗", style:"七言绝句", tags:["春天","自然","田园"], creativeStyle:"田园" },
+  { id:"p154", title:"绝句·迟日江山丽", author:"杜甫", dynasty:"唐", content:["迟日江山丽","春风花草香","泥融飞燕子","沙暖睡鸳鸯"], notes:"迟日江山丽春风花草香——春景明丽。", type:"诗", style:"五言绝句", tags:["春天","自然","明丽"], creativeStyle:"田园" },
+  { id:"p155", title:"蜂", author:"罗隐", dynasty:"唐", content:["不论平地与山尖","无限风光尽被占","采得百花成蜜后","为谁辛苦为谁甜"], notes:"采得百花成蜜后为谁辛苦为谁甜——劳动之叹。", type:"诗", style:"七言绝句", tags:["咏物","哲理","社会"], creativeStyle:"哲理" },
+  { id:"p156", title:"江上渔者", author:"范仲淹", dynasty:"宋", content:["江上往来人","但爱鲈鱼美","君看一叶舟","出没风波里"], notes:"君看一叶舟出没风波里——捕鱼艰辛。", type:"诗", style:"五言绝句", tags:["社会","劳动","哲理"], creativeStyle:"哲理" },
+  { id:"p157", title:"元日", author:"王安石", dynasty:"宋", content:["爆竹声中一岁除","春风送暖入屠苏","千门万户曈曈日","总把新桃换旧符"], notes:"千门万户曈曈日总把新桃换旧符——新年气象。", type:"诗", style:"七言绝句", tags:["节日","新年","喜庆"], creativeStyle:"豪放" },
+  { id:"p158", title:"梅花", author:"王安石", dynasty:"宋", content:["墙角数枝梅","凌寒独自开","遥知不是雪","为有暗香来"], notes:"遥知不是雪为有暗香来——咏梅高洁。", type:"诗", style:"五言绝句", tags:["咏物","冬天","品格"], creativeStyle:"哲理" },
+  { id:"p159", title:"书湖阴先生壁", author:"王安石", dynasty:"宋", content:["茅檐长扫净无苔","花木成畦手自栽","一水护田将绿绕","两山排闼送青来"], notes:"一水护田将绿绕两山排闼送青来——山居之景。", type:"诗", style:"七言绝句", tags:["田园","自然","山水"], creativeStyle:"田园" },
+  { id:"p160", title:"三衢道中", author:"曾几", dynasty:"宋", content:["梅子黄时日日晴","小溪泛尽却山行","绿阴不减来时路","添得黄鹂四五声"], notes:"绿阴不减来时路添得黄鹂四五声——夏日山行。", type:"诗", style:"七言绝句", tags:["夏天","自然","行旅"], creativeStyle:"田园" },
+  { id:"p161", title:"雪梅", author:"卢梅坡", dynasty:"宋", content:["梅雪争春未肯降","骚人阁笔费评章","梅须逊雪三分白","雪却输梅一段香"], notes:"梅须逊雪三分白雪却输梅一段香——各有所长。", type:"诗", style:"七言绝句", tags:["哲理","咏物","冬天"], creativeStyle:"哲理" },
+  { id:"p162", title:"舟夜书所见", author:"查慎行", dynasty:"清", content:["月黑见渔灯","孤光一点萤","微微风簇浪","散作满河星"], notes:"微微风簇浪散作满河星——夜河美景。", type:"诗", style:"五言绝句", tags:["自然","山水","夜景"], creativeStyle:"田园" },
+  { id:"p163", title:"所见", author:"袁枚", dynasty:"清", content:["牧童骑黄牛","歌声振林樾","意欲捕鸣蝉","忽然闭口立"], notes:"意欲捕鸣蝉忽然闭口立——童趣瞬间。", type:"诗", style:"五言绝句", tags:["童趣","田园","夏天"], creativeStyle:"田园" },
+  { id:"p164", title:"望天门山", author:"李白", dynasty:"唐", content:["天门中断楚江开","碧水东流至此回","两岸青山相对出","孤帆一片日边来"], notes:"两岸青山相对出孤帆一片日边来。", type:"诗", style:"七言绝句", tags:["山水","壮丽"], creativeStyle:"豪放" },
+  { id:"p165", title:"观书有感·其二", author:"朱熹", dynasty:"宋", content:["昨夜江边春水生","蒙冲巨舰一毛轻","向来枉费推移力","此日中流自在行"], notes:"向来枉费推移力此日中流自在行——水到渠成。", type:"诗", style:"七言绝句", tags:["哲理","读书","自然"], creativeStyle:"哲理" },
+  { id:"p166", title:"送灵澈上人", author:"刘长卿", dynasty:"唐", content:["苍苍竹林寺","杳杳钟声晚","荷笠带斜阳","青山独归远"], notes:"荷笠带斜阳青山独归远——送别高远。", type:"诗", style:"五言绝句", tags:["送别","隐逸","山水"], creativeStyle:"送别" },
+  { id:"p167", title:"秋词", author:"刘禹锡", dynasty:"唐", content:["自古逢秋悲寂寥","我言秋日胜春朝","晴空一鹤排云上","便引诗情到碧霄"], notes:"晴空一鹤排云上便引诗情到碧霄——秋日豪情。", type:"诗", style:"七言绝句", tags:["秋天","豪放","哲理"], creativeStyle:"豪放" },
+  { id:"p168", title:"夜上受降城闻笛", author:"李益", dynasty:"唐", content:["回乐烽前沙似雪","受降城外月如霜","不知何处吹芦管","一夜征人尽望乡"], notes:"不知何处吹芦管一夜征人尽望乡——边塞思乡。", type:"诗", style:"七言绝句", tags:["边塞","思乡","战争"], creativeStyle:"边塞" },
+  { id:"p169", title:"贾生", author:"李商隐", dynasty:"唐", content:["宣室求贤访逐臣","贾生才调更无伦","可怜夜半虚前席","不问苍生问鬼神"], notes:"可怜夜半虚前席不问苍生问鬼神——讽刺。", type:"诗", style:"七言绝句", tags:["怀古","讽刺","历史"], creativeStyle:"怀古" },
+  { id:"p170", title:"西江月·夜行黄沙道中", author:"辛弃疾", dynasty:"宋", content:["明月别枝惊鹊","清风半夜鸣蝉","稻花香里说丰年","听取蛙声一片","七八个星天外","两三点雨山前","旧时茅店社林边","路转溪桥忽见"], notes:"稻花香里说丰年听取蛙声一片——田园夜景。", type:"词", style:"西江月", tags:["田园","夏天","自然"], creativeStyle:"田园" },
+  { id:"p171", title:"南乡子·登京口北固亭有怀", author:"辛弃疾", dynasty:"宋", content:["何处望神州","满眼风光北固楼","千古兴亡多少事","悠悠","不尽长江滚滚流","年少万兜鍪","坐断东南战未休","天下英雄谁敌手","曹刘","生子当如孙仲谋"], notes:"千古兴亡多少事悠悠不尽长江滚滚流。", type:"词", style:"南乡子", tags:["怀古","爱国","豪放"], creativeStyle:"豪放" },
+  { id:"p172", title:"清平乐·村居", author:"辛弃疾", dynasty:"宋", content:["茅檐低小","溪上青青草","醉里吴音相媚好","白发谁家翁媪","大儿锄豆溪东","中儿正织鸡笼","最喜小儿亡赖","溪头卧剥莲蓬"], notes:"最喜小儿亡赖溪头卧剥莲蓬——田园之乐。", type:"词", style:"清平乐", tags:["田园","童趣","生活"], creativeStyle:"田园" },
+  { id:"p173", title:"丑奴儿·书博山道中壁", author:"辛弃疾", dynasty:"宋", content:["少年不识愁滋味","爱上层楼","爱上层楼","为赋新词强说愁","而今识尽愁滋味","欲说还休","欲说还休","却道天凉好个秋"], notes:"而今识尽愁滋味却道天凉好个秋——沧桑。", type:"词", style:"丑奴儿", tags:["哲理","感慨","秋天"], creativeStyle:"哲理" },
+  { id:"p174", title:"菩萨蛮·书江西造口壁", author:"辛弃疾", dynasty:"宋", content:["郁孤台下清江水","中间多少行人泪","西北望长安","可怜无数山","青山遮不住","毕竟东流去","江晚正愁余","山深闻鹧鸪"], notes:"青山遮不住毕竟东流去——历史大势。", type:"词", style:"菩萨蛮", tags:["爱国","怀古","感慨"], creativeStyle:"豪放" },
+  { id:"p175", title:"生查子·元夕", author:"欧阳修", dynasty:"宋", content:["去年元夜时","花市灯如昼","月上柳梢头","人约黄昏后","今年元夜时","月与灯依旧","不见去年人","泪湿春衫袖"], notes:"月上柳梢头人约黄昏后——元宵约会。", type:"词", style:"生查子", tags:["爱情","元宵","婉约"], creativeStyle:"爱情" },
+  { id:"p176", title:"采桑子·轻舟短棹西湖好", author:"欧阳修", dynasty:"宋", content:["轻舟短棹西湖好","绿水逶迤","芳草长堤","隐隐笙歌处处随","无风水面琉璃滑","不觉船移","微动涟漪","惊起沙禽掠岸飞"], notes:"无风水面琉璃滑不觉船移——西湖静美。", type:"词", style:"采桑子", tags:["山水","西湖","自然"], creativeStyle:"田园" },
+  { id:"p177", title:"踏莎行·郴州旅舍", author:"秦观", dynasty:"宋", content:["雾失楼台","月迷津渡","桃源望断无寻处","可堪孤馆闭春寒","杜鹃声里斜阳暮","驿寄梅花","鱼传尺素","砌成此恨无重数","郴江幸自绕郴山","为谁流下潇湘去"], notes:"郴江幸自绕郴山为谁流下潇湘去——离愁。", type:"词", style:"踏莎行", tags:["婉约","羁旅","愁绪"], creativeStyle:"婉约" },
+  { id:"p178", title:"江城子·乙卯正月二十日夜记梦", author:"苏轼", dynasty:"宋", content:["十年生死两茫茫","不思量","自难忘","千里孤坟","无处话凄凉","纵使相逢应不识","尘满面","鬓如霜","夜来幽梦忽还乡","小轩窗","正梳妆","相顾无言","惟有泪千行","料得年年肠断处","明月夜","短松冈"], notes:"十年生死两茫茫不思量自难忘——悼亡词冠。", type:"词", style:"江城子", tags:["爱情","悼亡","婉约"], creativeStyle:"爱情" },
+  { id:"p179", title:"定风波·莫听穿林打叶声", author:"苏轼", dynasty:"宋", content:["莫听穿林打叶声","何妨吟啸且徐行","竹杖芒鞋轻胜马","谁怕","一蓑烟雨任平生","料峭春风吹酒醒","微冷","山头斜照却相迎","回首向来萧瑟处","归去","也无风雨也无晴"], notes:"一蓑烟雨任平生也无风雨也无晴——豁达人生。", type:"词", style:"定风波", tags:["哲理","豪放","人生"], creativeStyle:"豪放" },
+  { id:"p180", title:"卜算子·黄州定慧院寓居作", author:"苏轼", dynasty:"宋", content:["缺月挂疏桐","漏断人初静","时见幽人独往来","缥缈孤鸿影","惊起却回头","有恨无人省","拣尽寒枝不肯栖","寂寞沙洲冷"], notes:"拣尽寒枝不肯栖寂寞沙洲冷——孤高品格。", type:"词", style:"卜算子", tags:["孤独","品格","婉约"], creativeStyle:"婉约" },
+  { id:"p181", title:"望江南·梳洗罢", author:"温庭筠", dynasty:"唐", content:["梳洗罢","独倚望江楼","过尽千帆皆不是","斜晖脉脉水悠悠","肠断白𬞟洲"], notes:"过尽千帆皆不是斜晖脉脉水悠悠——等待。", type:"词", style:"望江南", tags:["婉约","相思","爱情"], creativeStyle:"婉约" },
+  { id:"p182", title:"菩萨蛮·小山重叠金明灭", author:"温庭筠", dynasty:"唐", content:["小山重叠金明灭","鬓云欲度香腮雪","懒起画蛾眉","弄妆梳洗迟","照花前后镜","花面交相映","新帖绣罗襦","双双金鹧鸪"], notes:"懒起画蛾眉弄妆梳洗迟——闺中慵懒。", type:"词", style:"菩萨蛮", tags:["婉约","闺怨","爱情"], creativeStyle:"婉约" },
+  { id:"p183", title:"更漏子·玉炉香", author:"温庭筠", dynasty:"唐", content:["玉炉香","红烛泪","偏照画堂秋思","眉翠薄","鬓云残","夜长衾枕寒","梧桐树","三更雨","不道离情正苦","一叶叶","一声声","空阶滴到明"], notes:"一叶叶一声声空阶滴到明——离情苦。", type:"词", style:"更漏子", tags:["婉约","离别","秋天"], creativeStyle:"婉约" },
+  { id:"p184", title:"咸阳城东楼", author:"许浑", dynasty:"唐", content:["一上高城万里愁","蒹葭杨柳似汀洲","溪云初起日沉阁","山雨欲来风满楼","鸟下绿芜秦苑夕","蝉鸣黄叶汉宫秋","行人莫问当年事","故国东来渭水流"], notes:"山雨欲来风满楼——局势紧张。", type:"诗", style:"七言律诗", tags:["怀古","感慨","自然"], creativeStyle:"怀古" },
+  { id:"p185", title:"无题·昨夜星辰昨夜风", author:"李商隐", dynasty:"唐", content:["昨夜星辰昨夜风","画楼西畔桂堂东","身无彩凤双飞翼","心有灵犀一点通","隔座送钩春酒暖","分曹射覆蜡灯红","嗟余听鼓应官去","走马兰台类转蓬"], notes:"身无彩凤双飞翼心有灵犀一点通——心灵相通。", type:"诗", style:"七言律诗", tags:["爱情","婉约","宴会"], creativeStyle:"爱情" },
+  { id:"p186", title:"题临安邸", author:"林升", dynasty:"宋", content:["山外青山楼外楼","西湖歌舞几时休","暖风熏得游人醉","直把杭州作汴州"], notes:"暖风熏得游人醉直把杭州作汴州——讽刺荒淫。", type:"诗", style:"七言绝句", tags:["爱国","讽刺","历史"], creativeStyle:"豪放" },
+  { id:"p187", title:"示儿", author:"陆游", dynasty:"宋", content:["死去元知万事空","但悲不见九州同","王师北定中原日","家祭无忘告乃翁"], notes:"家祭无忘告乃翁——至死不渝爱国情。", type:"诗", style:"七言绝句", tags:["爱国","绝笔","报国"], creativeStyle:"豪放" },
+  { id:"p188", title:"秋思", author:"张籍", dynasty:"唐", content:["洛阳城里见秋风","欲作家书意万重","复恐匆匆说不尽","行人临发又开封"], notes:"行人临发又开封——思乡情切。", type:"诗", style:"七言绝句", tags:["思乡","秋天","羁旅"], creativeStyle:"思乡" },
+  { id:"p189", title:"兰溪棹歌", author:"戴叔伦", dynasty:"唐", content:["凉月如眉挂柳湾","越中山色镜中看","兰溪三日桃花雨","半夜鲤鱼来上滩"], notes:"凉月如眉挂柳湾越中山色镜中看——春江月夜。", type:"诗", style:"七言绝句", tags:["山水","春天","自然"], creativeStyle:"田园" },
+  { id:"p190", title:"雨过山村", author:"王建", dynasty:"唐", content:["雨里鸡鸣一两家","竹溪村路板桥斜","妇姑相唤浴蚕去","闲看中庭栀子花"], notes:"妇姑相唤浴蚕去——山村民俗画卷。", type:"诗", style:"七言绝句", tags:["田园","生活","春天"], creativeStyle:"田园" },
+  { id:"p191", title:"早春呈水部张十八员外", author:"韩愈", dynasty:"唐", content:["天街小雨润如酥","草色遥看近却无","最是一年春好处","绝胜烟柳满皇都"], notes:"天街小雨润如酥草色遥看近却无——早春微妙。", type:"诗", style:"七言绝句", tags:["春天","自然","哲理"], creativeStyle:"哲理" },
+  { id:"p192", title:"左迁至蓝关示侄孙湘", author:"韩愈", dynasty:"唐", content:["一封朝奏九重天","夕贬潮州路八千","欲为圣明除弊事","肯将衰朽惜残年","云横秦岭家何在","雪拥蓝关马不前","知汝远来应有意","好收吾骨瘴江边"], notes:"云横秦岭家何在雪拥蓝关马不前——贬谪悲壮。", type:"诗", style:"七言律诗", tags:["爱国","感慨","羁旅"], creativeStyle:"豪放" },
+  { id:"p193", title:"酬乐天扬州初逢席上见赠", author:"刘禹锡", dynasty:"唐", content:["巴山楚水凄凉地","二十三年弃置身","怀旧空吟闻笛赋","到乡翻似烂柯人","沉舟侧畔千帆过","病树前头万木春","今日听君歌一曲","暂凭杯酒长精神"], notes:"沉舟侧畔千帆过病树前头万木春——新生。", type:"诗", style:"七言律诗", tags:["哲理","友情","感慨"], creativeStyle:"哲理" },
+  { id:"p194", title:"钱塘湖春行", author:"白居易", dynasty:"唐", content:["孤山寺北贾亭西","水面初平云脚低","几处早莺争暖树","谁家新燕啄春泥","乱花渐欲迷人眼","浅草才能没马蹄","最爱湖东行不足","绿杨阴里白沙堤"], notes:"乱花渐欲迷人眼浅草才能没马蹄。", type:"诗", style:"七言律诗", tags:["春天","西湖","田园"], creativeStyle:"田园" },
+  { id:"p195", title:"春望", author:"杜甫", dynasty:"唐", content:["国破山河在","城春草木深","感时花溅泪","恨别鸟惊心","烽火连三月","家书抵万金","白头搔更短","浑欲不胜簪"], notes:"国破山河在城春草木深——忧国忧民。", type:"诗", style:"五言律诗", tags:["爱国","战争","忧民"], creativeStyle:"豪放" },
+  { id:"p196", title:"望岳", author:"杜甫", dynasty:"唐", content:["岱宗夫如何","齐鲁青未了","造化钟神秀","阴阳割昏晓","荡胸生曾云","决眦入归鸟","会当凌绝顶","一览众山小"], notes:"会当凌绝顶一览众山小——壮志凌云。", type:"诗", style:"五言律诗", tags:["壮志","泰山","山水"], creativeStyle:"豪放" },
+  { id:"p197", title:"蜀道难", author:"李白", dynasty:"唐", content:["噫吁嚱","危乎高哉","蜀道之难","难于上青天"], notes:"蜀道之难难于上青天。", type:"诗", style:"乐府", tags:["豪放","山水","行旅"], creativeStyle:"豪放" },
+  { id:"p198", title:"将进酒", author:"李白", dynasty:"唐", content:["君不见黄河之水天上来","奔流到海不复回","君不见高堂明镜悲白发","朝如青丝暮成雪","人生得意须尽欢","莫使金樽空对月","天生我材必有用","千金散尽还复来","烹羊宰牛且为乐","会须一饮三百杯"], notes:"天生我材必有用千金散尽还复来。", type:"诗", style:"乐府", tags:["豪放","饮酒","人生"], creativeStyle:"豪放" },
+  { id:"p199", title:"兵车行·节选", author:"杜甫", dynasty:"唐", content:["车辚辚","马萧萧","行人弓箭各在腰","爷娘妻子走相送","尘埃不见咸阳桥","牵衣顿足拦道哭","哭声直上干云霄"], notes:"牵衣顿足拦道哭哭声直上干云霄——战争之悲。", type:"诗", style:"乐府", tags:["战争","社会","忧民"], creativeStyle:"豪放" },
+  { id:"p200", title:"长恨歌·节选2", author:"白居易", dynasty:"唐", content:["临邛道士鸿都客","能以精诚致魂魄","为感君王辗转思","遂教方士殷勤觅","排空驭气奔如电","升天入地求之遍","上穷碧落下黄泉","两处茫茫皆不见","忽闻海上有仙山","山在虚无缥缈间","楼阁玲珑五云起","其中绰约多仙子","中有一人字太真","雪肤花貌参差是"], notes:"上穷碧落下黄泉两处茫茫皆不见——寻觅之切。", type:"诗", style:"乐府", tags:["爱情","神话","叙事"], creativeStyle:"爱情" }
+];
+
+// ============================================================
+// 繁体映射（含所有新增汉字）
+// ============================================================
+const TRADITIONAL_MAP = {
+  '静':'靜','夜':'夜','思':'思','床':'床','前':'前','明':'明','月':'月','光':'光','疑':'疑','是':'是','地':'地','上':'上','霜':'霜','举':'舉','头':'頭','望':'望','低':'低','回':'迴','故':'故','乡':'鄉','春':'春','晓':'曉','眠':'眠','不':'不','觉':'覺','处':'處','闻':'聞','啼':'啼','鸟':'鳥','来':'來','风':'風','雨':'雨','声':'聲','花':'花','落':'落','知':'知','少':'少','登':'登','鹳':'鸛','雀':'雀','楼':'樓','白':'白','日':'日','依':'依','山':'山','尽':'盡','黄':'黃','河':'河','入':'入','海':'海','流':'流','欲':'欲','穷':'窮','千':'千','里':'裡','目':'目','更':'更','一':'一','层':'層','照':'照','香':'香','炉':'爐','生':'生','紫':'紫','烟':'煙','遥':'遙','看':'看','瀑':'瀑','布':'布','挂':'掛','川':'川','飞':'飛','直':'直','下':'下','三':'三','尺':'尺','银':'銀','九':'九','天':'天','万':'萬','径':'徑','人':'人','踪':'蹤','灭':'滅','孤':'孤','舟':'舟','蓑':'蓑','笠':'笠','翁':'翁','独':'獨','钓':'釣','寒':'寒','雪':'雪','送':'送','杜':'杜','府':'府','之':'之','任':'任','蜀':'蜀','州':'州','城':'城','阙':'闕','辅':'輔','秦':'秦','五':'五','津':'津','与':'與','君':'君','离':'離','别':'別','意':'意','同':'同','宦':'宦','游':'遊','海':'海','内':'內','存':'存','己':'己','涯':'涯','若':'若','比':'比','邻':'鄰','无':'無','为':'為','在':'在','歧':'歧','路':'路','儿':'兒','女':'女','共':'共','沾':'沾','巾':'巾','悯':'憫','农':'農','锄':'鋤','禾':'禾','当':'當','午':'午','汗':'汗','滴':'滴','谁':'誰','盘':'盤','餐':'餐','粒':'粒','皆':'皆','辛':'辛','苦':'苦','国':'國','破':'破','草':'草','木':'木','深':'深','感':'感','时':'時','泪':'淚','恨':'恨','惊':'驚','心':'心','烽':'烽','火':'火','连':'連','家':'家','书':'書','抵':'抵','金':'金','搔':'搔','短':'短','浑':'渾','胜':'勝','簪':'簪','绝':'絕','句':'句','两':'兩','个':'個','鹂':'鸝','鸣':'鳴','翠':'翠','柳':'柳','行':'行','鹭':'鷺','青':'青','窗':'窗','含':'含','西':'西','岭':'嶺','秋':'秋','门':'門','泊':'泊','东':'東','吴':'吳','船':'船','慈':'慈','母':'母','手':'手','中':'中','线':'線','衣':'衣','临':'臨','密':'密','缝':'縫','恐':'恐','迟':'遲','归':'歸','言':'言','寸':'寸','报':'報','得':'得','晖':'暉','秦':'秦','关':'關','长':'長','征':'徵','还':'還','但':'但','使':'使','龙':'龍','将':'將','教':'教','胡':'胡','马':'馬','度':'度','阴':'陰','葡':'葡','萄':'萄','美':'美','酒':'酒','杯':'杯','饮':'飲','琵':'琵','琶':'琶','催':'催','醉':'醉','卧':'臥','沙':'沙','场':'場','莫':'莫','笑':'笑','古':'古','战':'戰','几':'幾','红':'紅','豆':'豆','南':'南','愿':'願','采':'採','撷':'擷','最':'最','忆':'憶','山':'山','兄':'兄','弟':'弟','异':'異','客':'客','每':'每','逢':'逢','佳':'佳','节':'節','倍':'倍','亲':'親','遍':'遍','插':'插','茱':'茱','萸':'萸','辞':'辭','鹤':'鶴','扬':'揚','帆':'帆','远':'遠','影':'影','碧':'碧','空':'空','唯':'唯','见':'見','江':'江','际':'際','枫':'楓','桥':'橋','张':'張','继':'繼','乌':'烏','霜':'霜','满':'滿','渔':'漁','对':'對','愁':'愁','姑':'姑','苏':'蘇','外':'外','寺':'寺','半':'半','钟':'鐘','到':'到','题':'題','林':'林','壁':'壁','横':'橫','侧':'側','峰':'峯','近':'近','高':'高','各':'各','识':'識','庐':'廬','真':'真','面':'面','只':'只','缘':'緣','身':'身','湖':'湖','轼':'軾','潋':'瀲','滟':'灩','蒙':'濛','奇':'奇','把':'把','比':'比','淡':'淡','妆':'妝','浓':'濃','抹':'抹','总':'總','相':'相','宜':'宜','调':'調','歌':'歌','把':'把','问':'問','宫':'宮','今':'今','夕':'夕','年':'年','乘':'乘','恐':'恐','琼':'瓊','宇':'宇','起':'起','弄':'弄','何':'何','似':'似','转':'轉','朱':'朱','阁':'閣','绮':'綺','户':'戶','照':'照','无':'無','眠':'眠','应':'應','圆':'圓','悲':'悲','欢':'歡','合':'合','晴':'晴','缺':'缺','难':'難','全':'全','但':'但','婵':'嬋','娟':'娟','念':'念','奴':'奴','娇':'嬌','赤':'赤','壁':'壁','怀':'懷','大':'大','浪':'浪','淘':'淘','千':'千','物':'物','垒':'壘','国':'國','周':'周','郎':'郎','乱':'亂','石':'石','穿':'穿','涛':'濤','拍':'拍','岸':'岸','卷':'捲','画':'畫','豪':'豪','杰':'傑','遥':'遙','想':'想','公':'公','瑾':'瑾','乔':'喬','初':'初','嫁':'嫁','了':'了','雄':'雄','姿':'姿','英':'英','发':'發','羽':'羽','扇':'扇','纶':'綸','谈':'談','间':'間','樯':'檣','橹':'櫓','灰':'灰','神':'神','多':'多','情':'情','我':'我','早':'早','华':'華','梦':'夢','尊':'尊','酹':'酹','声':'聲','慢':'慢','寻':'尋','觅':'覓','冷':'冷','凄':'淒','惨':'慘','戚':'戚','乍':'乍','暖':'暖','候':'候','息':'息','盏':'盞','淡':'淡','敌':'敵','他':'他','晚':'晚','急':'急','雁':'雁','过':'過','伤':'傷','却':'卻','旧':'舊','地':'地','堆':'堆','积':'積','憔':'憔','悴':'悴','损':'損','如':'如','摘':'摘','守':'守','窗':'窗','怎':'怎','黑':'黑','梧':'梧','桐':'桐','兼':'兼','细':'細','点':'點','这':'這','次':'次','第':'第','令':'令','常':'常','记':'記','溪':'溪','亭':'亭','暮':'暮','沉':'沉','兴':'興','尽':'盡','误':'誤','藕':'藕','深':'深','争':'爭','渡':'渡','鸥':'鷗','虞':'虞','李':'李','煜':'煜','往':'往','事':'事','小':'小','昨':'昨','堪':'堪','首':'首','雕':'雕','栏':'欄','玉':'玉','砌':'砌','犹':'猶','颜':'顏','改':'改','恰':'恰','似':'似','水':'水','密':'密','州':'州','出':'出','猎':'獵','老':'老','夫':'夫','聊':'聊','年':'年','狂':'狂','左':'左','牵':'牽','右':'右','擎':'擎','苍':'蒼','锦':'錦','帽':'帽','貂':'貂','裘':'裘','骑':'騎','冈':'岡','倾':'傾','随':'隨','太':'太','守':'守','射':'射','虎':'虎','孙':'孫','酣':'酣','胸':'胸','胆':'膽','尚':'尚','开':'開','张':'張','鬓':'鬢','微':'微','妨':'妨','持':'持','节':'節','云':'雲','遣':'遣','冯':'馮','唐':'唐','会':'會','挽':'挽','弓':'弓','北':'北','狼':'狼','瓜':'瓜','洲':'洲','王':'王','安':'安','口':'口','钟':'鐘','数':'數','重':'重','绿':'綠','示':'示','陆':'陸','死':'死','去':'去','元':'元','师':'師','定':'定','原':'原','祭':'祭','告':'告','夏':'夏','项':'項','肯':'肯','江':'江','满':'滿','写':'寫','岳':'岳','怒':'怒','冲':'衝','冠':'冠','凭':'憑','栏':'欄','潇':'瀟','歇':'歇','抬':'抬','仰':'仰','啸':'嘯','壮':'壯','激':'激','烈':'烈','功':'功','名':'名','尘':'塵','土':'土','八':'八','路':'路','等':'等','闲':'閒','切':'切','靖':'靖','康':'康','耻':'恥','臣':'臣','子':'子','灭':'滅','驾':'駕','车':'車','踏':'踏','贺':'賀','兰':'蘭','缺':'缺','饥':'飢','餐':'餐','虏':'虜','肉':'肉','渴':'渴','血':'血','待':'待','从':'從','收':'收','拾':'拾','河':'河','朝':'朝','青':'青','玉':'玉','案':'案','元':'元','宵':'宵','弃':'棄','疾':'疾','放':'放','树':'樹','吹':'吹','星':'星','宝':'寶','雕':'雕','香':'香','箫':'簫','动':'動','壶':'壺','夜':'夜','鱼':'魚','龙':'龍','舞':'舞','蛾':'蛾','黄':'黃','缕':'縷','语':'語','盈':'盈','暗':'暗','众':'眾','百':'百','度':'度','蓦':'驀','珊':'珊','破':'破','阵':'陣','陈':'陳','甫':'甫','赋':'賦','挑':'挑','灯':'燈','剑':'劍','角':'角','营':'營','分':'分','麾':'麾','炙':'炙','弦':'絃','翻':'翻','外':'外','兵':'兵','的':'的','卢':'盧','霹':'霹','雳':'靂','却':'卻','赢':'贏','后':'後','怜':'憐','永':'永','遇':'遇','乐':'樂','京':'京','固':'固','仲':'仲','谋':'謀','榭':'榭','台':'臺','打':'打','斜':'斜','阳':'陽','寻':'尋','常':'常','巷':'巷','陌':'陌','寄':'寄','奴':'奴','住':'住','想':'想','当':'當','戈':'戈','铁':'鐵','气':'氣','吞':'吞','嘉':'嘉','封':'封','胥':'胥','仓':'倉','皇':'皇','顾':'顧','位':'位','佛':'佛','狸':'狸','祠':'祠','片':'片','鸦':'鴉','鼓':'鼓','廉':'廉','颇':'頗','饭':'飯','否':'否','雨':'雨','霖':'霖','铃':'鈴','永':'永','蝉':'蟬','骤':'驟','都':'都','帐':'帳','绪':'緒','留':'留','恋':'戀','兰':'蘭','执':'執','竟':'竟','凝':'凝','噎':'噎','念':'念','烟':'煙','波':'波','暮':'暮','霭':'靄','楚':'楚','阔':'闊','自':'自','那':'那','清':'清','醒':'醒','何':'何','杨':'楊','残':'殘','经':'經','良':'良','辰':'辰','景':'景','虚':'虛','设':'設','纵':'縱','种':'種','说':'說','岱':'岱','宗':'宗','齐':'齊','鲁':'魯','未':'未','造':'造','化':'化','秀':'秀','阳':'陽','割':'割','昏':'昏','荡':'蕩','决':'決','眦':'眥','凌':'凌','顶':'頂','览':'覽','刘':'劉','禹':'禹','锡':'錫','朱':'朱','雀':'雀','野':'野','谢':'謝','燕':'燕','姓':'姓','锦':'錦','瑟':'瑟','端':'端','柱':'柱','庄':'莊','蝶':'蝶','帝':'帝','鹃':'鵑','沧':'滄','珠':'珠','暖':'暖','追':'追','惘':'惘','然':'然','难':'難','东':'東','力':'力','蚕':'蠶','蜡':'蠟','炬':'炬','镜':'鏡','蓬':'蓬','殷':'殷','勤':'勤','探':'探','寒':'寒','径':'徑','叶':'葉','纷':'紛','断':'斷','魂':'魂','借':'借','牧':'牧','童':'童','指':'指','杏':'杏','村':'村','期':'期','巴':'巴','池':'池','剪':'剪','烛':'燭','话':'話','韦':'韋','物':'物','怜':'憐','幽':'幽','涧':'澗','潮':'潮','带':'帶','零':'零','丁':'丁','洋':'洋','文':'文','祥':'祥','遭':'遭','四':'四','周':'周','碎':'碎','絮':'絮','浮':'浮','萍':'萍','惶':'惶','丹':'丹','洒':'灑','妆':'妝','己':'己','亥':'亥','杂':'雜','龚':'龔','珍':'珍','浩':'浩','离':'離','即':'即','非':'非','化':'化','泥':'泥','护':'護','竹':'竹','郑':'鄭','燮':'燮','咬':'咬','定':'定','立':'立','根':'根','岩':'岩','磨':'磨','击':'擊','坚':'堅','劲':'勁','任':'任','南':'南','西':'西','道':'道','噫':'噫','吁':'吁','嚱':'嚱','危':'危','哉':'哉','蚕':'蠶','丛':'叢','凫':'鳧','尔':'爾','岁':'歲','塞':'塞','通':'通','太':'太','白':'白','巅':'巔','崩':'崩','摧':'摧','士':'士','然':'然','梯':'梯','栈':'棧','钩':'鉤','进':'進','君':'君','奔':'奔','堂':'堂','暮':'暮','成':'成','须':'須','樽':'樽','材':'材','散':'散','复':'復','值':'值','钱':'錢','停':'停','投':'投','箸':'箸','食':'食','拔':'拔','顾':'顧','茫':'茫','冰':'冰','垂':'垂','碧':'碧','乘':'乘','济':'濟','挂':'掛','茅':'茅','屋':'屋','怒':'怒','号':'號','郊':'郊','罥':'罥','梢':'梢','塘':'塘','坳':'坳','群':'群','欺':'欺','盗':'盜','贼':'賊','抱':'抱','噪':'噪','呼':'呼','倚':'倚','杖':'杖','顷':'頃','墨':'墨','漠':'漠','衾':'衾','娇':'嬌','恶':'惡','裂':'裂','漏':'漏','湿':'濕','麻':'麻','丧':'喪','乱':'亂','彻':'徹','广':'廣','庇':'庇','颜':'顏','呜':'嗚','突':'突','兀':'兀','冻':'凍','足':'足','浣':'浣','溪':'溪','沙':'沙','晏':'晏','殊':'殊','识':'識','徘':'徘','徊':'徊','庭':'庭','院':'院','帘':'簾','幕':'幕','勒':'勒','鞍':'鞍','冶':'冶','章':'章','狂':'狂','掩':'掩','龟':'龜','虽':'雖','寿':'壽','曹':'曹','操':'操','终':'終','骥':'驥','枥':'櫪','志':'志','缩':'縮','养':'養','怡':'怡','陶':'陶','渊':'淵','结':'結','庐':'廬','喧':'喧','偏':'偏','菊':'菊','篱':'籬','悠':'悠','辨':'辨','忘':'忘','渭':'渭','浥':'浥','劝':'勸','杯':'杯','阳':'陽','故':'故','早':'早','帝':'帝','彩':'彩','间':'間','陵':'陵','日':'日','岸':'岸','猿':'猿','啼':'啼','轻':'輕','舟':'舟','已':'已','过':'過','万':'萬','重':'重','天':'天','门':'門','楚':'楚','断':'斷','碧':'碧','流':'流','出':'出','片':'片','边':'邊','董':'董','适':'適','曛':'曛','北':'北','雁':'雁','愁':'愁','前':'前','己':'己','识':'識','从':'從','军':'軍','昌':'昌','龄':'齡','青':'青','海':'海','暗':'暗','孤':'孤','城':'城','遥':'遙','望':'望','玉':'玉','沙':'沙','战':'戰','穿':'穿','甲':'甲','破':'破','终':'終','芙':'芙','蓉':'蓉','蓉':'蓉','辛':'辛','寒':'寒','连':'連','夜':'夜','吴':'吴','旦':'旦','楚':'楚','洛':'洛','阳':'陽','友':'友','冰':'冰','心':'心','壶':'壺','故':'故','园':'園','漫':'漫','袖':'袖','龙':'龍','泪':'淚','笔':'筆','传':'傳','语':'語','平':'平','安':'安','岑':'岑','参':'参','北':'北','卷':'卷','白':'白','草':'草','折':'折','胡':'胡','八':'八','月':'月','即':'即','飞':'飛','忽':'忽','夜':'夜','梨':'梨','散':'散','入':'入','珠':'珠','帘':'簾','湿':'濕','罗':'羅','幕':'幕','狐':'狐','裘':'裘','锦':'錦','衾':'衾','薄':'薄','军':'軍','都':'都','护':'護','冷':'冷','难':'難','着':'著','瀚':'瀚','阑':'闌','干':'干','丈':'丈','惨':'慘','凝':'凝','雨':'雨','乃':'乃','随':'隨','润':'潤','细':'細','野':'野','俱':'俱','火':'火','晓':'晓','湿':'濕','重':'重','官':'官','蓟':'薊','涕':'涕','衣':'衣','裳':'裳','却':'卻','妻':'妻','愁':'愁','在':'在','漫':'漫','卷':'卷','喜':'喜','欲':'欲','狂':'狂','纵':'縱','作':'作','伴':'伴','即':'即','从':'從','便':'便','襄':'襄','汪':'汪','伦':'倫','乘':'乘','舟':'舟','将':'將','忽':'忽','闻':'聞','岸':'岸','踏':'踏','桃':'桃','潭':'潭','及':'及','敬':'敬','亭':'亭','众':'眾','尽':'盡','闲':'閒','厌':'厭','岭':'嶺','外':'外','音':'音','经':'經','冬':'冬','历':'歷','乡':'鄉','敢':'敢','登':'登','高':'高','急':'急','啸':'嘯','渚':'渚','清':'清','沙':'沙','回':'回','边':'邊','萧':'蕭','萧':'蕭','滚':'滾','滚':'滾','悲':'悲','作':'作','独':'獨','台':'臺','艰':'艱','苦':'苦','繁':'繁','鬓':'鬢','潦':'潦','倒':'倒','停':'停','浊':'濁','凉':'涼','州':'州','羌':'羌','笛':'笛','怨':'怨','杨':'楊','柳':'柳','度':'度','贺':'賀','知':'知','章':'章','小':'小','大':'大','毛':'毛','衰':'衰','识':'識','处':'處','问':'問','咏':'詠','碧':'碧','妆':'妝','高':'高','条':'條','绦':'絛','似':'似','剪':'剪','刀':'刀','丞':'丞','相':'相','祠':'祠','堂':'堂','寻':'尋','锦':'錦','官':'官','柏':'柏','森':'森','映':'映','阶':'階','隔':'隔','空':'空','顾':'顧','频':'頻','计':'計','朝':'朝','济':'濟','心':'心','捷':'捷','襟':'襟','钱':'錢','塘':'塘','孤':'孤','寺':'寺','贾':'賈','面':'面','平':'平','脚':'腳','早':'早','莺':'鶯','暖':'暖','谁':'誰','新':'新','燕':'燕','啄':'啄','泥':'泥','渐':'漸','迷':'迷','没':'沒','蹄':'蹄','爱':'愛','足':'足','杨':'楊','阴':'陰','琵':'琵','琶':'琶','悄':'悄','掩':'掩','抑':'抑','似':'似','诉':'訴','志':'志','低':'低','眉':'眉','续':'續','续':'續','说':'說','急':'急','切':'切','错':'錯','长':'長','恨':'恨','汉':'漢','皇':'皇','倾':'傾','御':'御','求':'求','养':'養','闺':'閨','丽':'麗','质':'質','选':'選','侧':'側','眸':'眸','媚':'媚','粉':'粉','黛':'黛','颜':'顏','比':'比','翼':'翼','枝':'枝','绝':'絕','折':'折','戟':'戟','销':'銷','磨':'磨','洗':'洗','认':'認','东':'東','与':'與','便':'便','锁':'鎖','乔':'喬','笼':'籠','商':'商','唱':'唱','曲':'曲','后':'後','庭':'庭','乐':'樂','原':'原','驱':'驅','夕':'夕','登':'登','尽':'盡','近':'近','桂':'桂','绿':'綠','蓝':'藍','观':'觀','沧':'滄','碣':'碣','澹':'澹','竦':'竦','峙':'峙','丛':'叢','丰':'豐','萧':'蕭','瑟':'瑟','洪':'洪','涌':'湧','若':'若','灿':'燦','烂':'爛','至':'至','敕':'敕','勒':'勒','穹':'穹','庐':'廬','盖':'蓋','苍':'蒼','茫':'茫','吹':'吹','低':'低','羊':'羊','木':'木','兰':'蘭','唧':'唧','织':'織','唯':'唯','叹':'嘆','问':'問','忆':'憶','军':'軍','帖':'帖','点':'點','爷':'爺','愿':'願','市':'市','鞍':'鞍','替':'替','赴':'赴','戎':'戎','朔':'朔','柝':'柝','铁':'鐵','百':'百','壮':'壯','幽':'幽','州':'州','怆':'愴','涕':'涕','荆':'荆','渡':'渡','荒':'荒','月':'月','镜':'鏡','仍':'仍','怜':'憐','酌':'酌','邀':'邀','影':'影','暂':'暫','伴':'伴','及':'及','青':'青','横':'橫','郭':'郭','绕':'繞','蓬':'蓬','浮':'浮','落':'落','暮':'暮','挥':'揮','萧':'蕭','班':'班','崔':'崔','颢':'顥','鹤':'鶴','余':'餘','晴':'晴','历':'歷','历':'歷','汉':'漢','萋':'萋','鸚':'鸚','鹉':'鵡','洲':'洲','烟':'煙','驶':'駛','属':'屬','延':'延','蓬':'蓬','汉':'漢','塞':'塞','雁':'雁','漠':'漠','孤':'孤','圆':'圓','萧':'蕭','候':'候','骑':'騎','燕':'燕','暝':'暝','新':'新','后':'後','松':'松','照':'照','泉':'泉','喧':'喧','浣':'浣','莲':'蓮','动':'動','渔':'漁','芳':'芳','歇':'歇','孙':'孫','闲':'閒','涧':'澗','桂':'桂','静':'靜','鸟':'鳥','返':'返','景':'景','复':'復','苔':'苔','篁':'篁','弹':'彈','琴':'琴','啸':'嘯','爣':'爣','故':'故','黍':'黍','邀':'邀','田':'田','绿':'綠','合':'合','斜':'斜','轩':'軒','圃':'圃','话':'話','桑':'桑','麻':'麻','待':'待','还':'還','菊':'菊','渚':'渚','客':'客','新':'新','低':'低','近':'近','张':'張','九':'九','龄':'齡','海':'海','上':'上','涯':'涯','共':'共','怨':'怨','遥':'遙','竟':'竟','灭':'滅','怜':'憐','滋':'滋','盈':'盈','赠':'贈','寝':'寢','湾':'灣','风':'風','悬':'悬','残':'殘','旧':'舊','书':'書','达':'達','洛':'洛','阳':'陽','边':'邊','豆':'豆','愿':'願','撷':'撷','娥':'娥','屏':'屏','烛':'燭','影':'影','渐':'漸','晓':'曉','悔':'悔','偷':'偷','灵':'靈','碧':'碧','宵':'宵','夜':'夜','曾':'曾','经':'經','难':'難','除':'除','却':'卻','巫':'巫','取':'取','次':'次','懒':'懶','缘':'緣','修':'修','都':'都','护':'護','南':'南','园':'園','贺':'賀','带':'帶','钩':'鉤','收':'收','取':'取','请':'請','暂':'暫','凌':'凌','烟':'煙','阁':'閣','个':'個','书':'書','侯':'侯','沙':'沙','燕':'燕','何':'何','当':'當','脑':'腦','络':'絡','快':'快','走':'走','秋':'秋','银':'銀','烛':'燭','冷':'冷','屏':'屏','罗':'羅','扇':'扇','扑':'撲','萤':'螢','阶':'階','卧':'臥','织':'織','女':'女','刘':'劉','景':'景','荷':'荷','擎':'擎','盖':'蓋','菊':'菊','傲':'傲','霜':'霜','橙':'橙','橘':'橘','惠':'惠','崇':'崇','桃':'桃','鸭':'鴨','蒌':'蔞','蒿':'蒿','芦':'蘆','芽':'芽','豚':'豚','六':'六','黑':'黑','翻':'翻','墨':'墨','遮':'遮','珠':'珠','跳':'跳','忽':'忽','吹':'吹','散':'散','朱':'朱','熹':'熹','泗':'泗','滨':'濱','边':'邊','光':'光','景':'景','闲':'閒','东':'東','紫':'紫','红':'紅','总':'總','观':'觀','半':'半','亩':'畝','塘':'塘','鉴':'鑑','开':'開','徘':'徘','徊':'徊','渠':'渠','那':'那','许':'許','源':'源','活':'活','莫':'莫','笑':'笑','浑':'渾','足':'足','豚':'豚','疑':'疑','暗':'暗','箫':'簫','鼓':'鼓','近':'近','简':'簡','朴':'樸','存':'存','拄':'拄','杖':'杖','叩':'叩','僵':'僵','村':'村','哀':'哀','尚':'尚','戍':'戍','轮':'輪','卧':'臥','铁':'鐵','冰':'冰','遗':'遺','泪':'泪','胡':'胡','尘':'塵','望':'望','师':'師','王':'王','又':'又','泉':'泉','惜':'惜','细':'细','阴':'陰','柔':'柔','小':'小','荷':'荷','尖':'尖','角':'角','早':'早','蜻':'蜻','蜓':'蜓','立':'立','头':'頭','晓':'曉','净':'淨','慈':'慈','毕':'畢','竟':'竟','六':'六','接':'接','莲':'蓮','穷':'窮','碧':'碧','映':'映','别':'別','样':'樣','昼':'晝','耘':'耘','绩':'績','麻':'麻','庄':'莊','各':'各','当':'當','孙':'孫','解':'解','耕':'耕','供':'供','织':'織','傍':'傍','阴':'陰','学':'學','种':'種','程':'程','颢':'顥','淡':'淡','轻':'輕','傍':'傍','随':'隨','时':'時','偷':'偷','闲':'閒','高':'高','鼎':'鼎','莺':'鶯','拂':'拂','堤':'堤','醉':'醉','散':'散','纸':'紙','鸢':'鳶','冕':'冕','砚':'硯','池':'池','朵':'朵','墨':'墨','痕':'痕','夸':'誇','颜':'顏','乾':'乾','坤':'坤','谦':'謙','锤':'錘','凿':'鑿','深':'深','焚':'焚','烧':'燒','等':'等','粉':'粉','骨':'骨','浑':'渾','怕':'怕','清':'清','薄':'薄','雾':'霧','浓':'濃','永':'永','昼':'晝','瑞':'瑞','消':'消','兽':'獸','纱':'紗','厨':'廚','凉':'涼','透':'透','篱':'籬','暗':'暗','盈':'盈','袖':'袖','销':'銷','魂':'魂','帘':'簾','卷':'卷','瘦':'瘦','武':'武','陵':'陵','尘':'塵','已':'已','倦':'倦','梳':'梳','休':'休','欲':'欲","语":"語","闻":"聞","拟":"擬","泛":"泛","恐":"恐","舴":"舴","艋":"艋","载":"載","许":"許","愁":"愁","剪":"剪","藕":"藕","残":"殘","簟":"簟","裳":"裳","锦":"錦","雁":"雁","字":"字","圆":"圓","飘":"飄","种":"種","眉":"眉","头":"頭","渔":"漁","傲":"傲","异":"異","意":"意","嶂":"嶂","浊":"濁","勒":"勒","寐":"寐","漠":"漠","漠":"漠","穷":"窮","秦":"秦","观":"觀","鹊":"鵲","桥":"橋","纤":"纖","弄":"弄","银":"銀","汉":"漢","迢":"迢","暗":"暗","度":"度","胜":"勝","柔":"柔","情":"情","忍":"忍","顾":"顧","久":"久","朝":"朝","暮":"暮","苏":"蘇","幕":"幕","叶":"葉","连":"連","映":"映","芳":"芳","黯":"黯","魂":"魂","旅":"旅","思":"思","除":"除","倚":"倚","肠":"腸","化":"化","驿":"驛","断":"斷","寂":"寂","主":"主","黄":"黃","著":"著","苦":"苦","争":"爭","妒":"妒","零":"零","碾":"碾","香":"香","住":"住","思":"思","见":"見","休":"休","愿":"願","负":"負","临":"臨","仙":"仙","滚":"滾","浪":"浪","淘":"淘","英":"英","雄":"雄","是":"是","非":"非","转":"轉","头":"頭","渔":"漁","樵":"樵","渚":"渚","惯":"慣","壶":"壺","都":"都","付":"付","枯":"枯","藤":"藤","鸦":"鸦","流":"流","瘦":"瘦","夕":"夕","肠":"腸","坡":"坡","羊":"羊","潼":"潼","峰":"峰","峦":"巒","聚":"聚","怒":"怒","表":"表","都":"都","踌":"躊","躇":"躇","伤":"傷","宫":"宮","阙":"闕","土":"土","姓":"姓","长":"長","相":"相","程":"程","榆":"榆","关":"關","畔":"畔","帐":"帳","更":"更","聒":"聒","碎":"碎","园":"園","木":"木","兰":"蘭","拟":"擬","决":"決","绝":"絕","初":"初","见":"見","扇":"扇","变":"變","骊":"驪","语":"語","罢":"罷","泪":"泪","霖":"霖","铃":"鈴","怨":"怨","薄":"薄","幸":"幸","郎":"郎","枝":"枝","当":"當","谁":"誰","萧":"蕭","叶":"葉","闭":"閉","疏":"疏","窗":"窗","沉":"沉","残":"殘","赌":"賭","泼":"潑","茶":"茶","当":"当","寻":"尋","常":"常","定":"定","据":"據","画":"畫","角":"角","牧":"牧","频":"頻","目":"目","凉":"涼","枫":"楓","怨":"怨","铁":"鐵","冢":"塚","黄":"黃","昏":"昏","昏":"昏","往":"往","深":"深","许":"許","深":"深","曾":"曾","次":"次","岐":"岐","宅":"宅","寻":"尋","常":"常","度":"度","逢":"逢","君":"君","刘":"劉","长":"長","卿":"卿","苍":"蒼","贫":"貧","柴":"柴","吠":"吠","贾":"賈","岛":"島","松":"松","药":"藥","绅":"紳","粒":"粒","粟":"粟","收":"收","颗":"顆","闲":"閒","饿":"餓","朗":"朗","呼":"呼","盘":"盤","瑶":"瑤","镜":"鏡","端":"端","垂":"垂","兔":"兔","捣":"搗","餐":"餐","浪":"浪","淘":"淘","沙":"沙","簸":"簸","涯":"涯","牵":"牽","牛":"牛","涛":"濤","吼":"吼","丈":"丈","触":"觸","须":"須","臾":"臾","卷":"捲","堆":"堆","枝":"枝","词":"詞","杨":"楊","柳":"柳","闻":"聞","踏":"踏","晴":"晴","道":"道","大":"大","林":"林","芳":"芳","菲":"菲","始":"始","盛":"盛","觅":"覓","转":"轉","暮":"暮","残":"殘","铺":"鋪","瑟":"瑟","瑟":"瑟","怜":"憐","露":"露","珠":"珠","蚁":"蟻","醅":"醅","泥":"泥","炉":"爐","娒":"娒","撑":"撑","艇":"艇","偷":"偷","采":"採","莲":"蓮","藏":"藏","踪":"蹤","迹":"跡","浮":"浮","萍":"萍","蓬":"蓬","稚":"稚","纶":"綸","侧":"側","莓":"莓","苔":"苔","映":"映","借":"借","怕":"怕","惊":"驚","应":"應","娘":"娘","蹊":"蹊","朵":"朵","压":"壓","枝":"枝","留":"留","恋":"戀","戏":"戲","蝶":"蝶","恰":"恰","莺":"鶯","迟":"遲","泥":"泥","融":"融","鸳":"鴛","鸯":"鴦","蜂":"蜂","罗":"羅","隐":"隱","论":"論","限":"限","风":"風","采":"採","蜜":"蜜","为":"為","鲈":"鱸","叶":"葉","出":"出","没":"沒","波":"波","爆":"爆","竹":"竹","岁":"歲","除":"除","屠":"屠","苏":"蘇","瞳":"曈","桃":"桃","符":"符","墙":"牆","角":"角","凌":"凌","梅":"梅","逊":"遜","输":"輸","塘":"塘","畦":"畦","栽":"栽","护":"護","绕":"繞","排":"排","闼":"闥","衢":"衢","曾":"曾","几":"幾","梅":"梅","黄":"黃","泛":"泛","减":"減","卢":"盧","卢":"盧","梅":"梅","坡":"坡","降":"降","阁":"閣","费":"費","逊":"遜","输":"輸","雪":"雪","舟":"舟","灯":"燈","萤":"螢","簇":"簇","散":"散","袁":"袁","枚":"枚","牧":"牧","骑":"騎","振":"振","樾":"樾","捕":"捕","蝉":"蟬","忽":"忽","闭":"閉","立":"立","第":"第","二":"二","昨":"昨","蒙":"蒙","冲":"衝","舰":"艦","毛":"毛","费":"費","推":"推","移":"移","自":"自","灵":"靈","澈":"澈","苍":"蒼","杳":"杳","钟":"鐘","荷":"荷","笠":"笠","斜":"斜","归":"歸","寂":"寂","寥":"寥","秋":"秋","朝":"朝","鹤":"鶴","排":"排","霄":"霄","夜":"夜","受":"受","降":"降","烽":"烽","芦":"蘆","管":"管","贾":"賈","宣":"宣","室":"室","访":"訪","逐":"逐","伦":"倫","虚":"虛","苍":"蒼","生":"生","鬼":"鬼","神":"神","乌":"烏","鹊":"鵲","蝉":"蟬","稻":"稻","丰":"豐","蛙":"蛙","旧":"舊","茅":"茅","店":"店","社":"社","桥":"橋","忽":"忽","南":"南","乡":"鄉","满":"滿","眼":"眼","悠":"悠","兜":"兜","鍪":"鍪","敌":"敵","曹":"曹","刘":"劉","茅":"茅","檐":"檐","媚":"媚","媪":"媪","锄":"鋤","鸡":"雞","赖":"賴","莲":"蓮","丑":"丑","奴":"奴","层":"層","强":"強","菩":"菩","萨":"薩","郁":"鬱","孤":"孤","赣":"贛","攔":"攔","鹧":"鷓","鸪":"鴣","生":"生","查":"查","市":"市","昼":"晝","约":"約","湿":"濕","衫":"衫","袖":"袖","采":"採","桑":"桑","棹":"棹","逶":"逶","迤":"迤","堤":"堤","笙":"笙","玻":"玻","璃":"璃","涟":"漣","漪":"漪","禽":"禽","掠":"掠","踏":"踏","郴":"郴","雾":"霧","迷":"迷","渡":"渡","源":"源","馆":"館","闭":"閉","斜":"斜","驿":"驛","寄":"寄","梅":"梅","鱼":"魚","尺":"尺","素":"素","砌":"砌","绕":"繞","潇":"瀟","湘":"湘","乙":"乙","卯":"卯","正":"正","悼":"悼","茫":"茫","量":"量","忘":"忘","坟":"墳","凉":"涼","纵":"縱","鬓":"鬢","霜":"霜","轩":"軒","妆":"妝","顾":"顧","惟":"惟","冈":"岡","莫":"莫","听":"聽","穿":"穿","打":"打","吟":"吟","啸":"嘯","鞋":"鞋","怕":"怕","蓑":"蓑","料":"料","峭":"峭","吹":"吹","醒":"醒","微":"微","斜":"斜","却":"卻","萧":"蕭","瑟":"瑟","也":"也","晴":"晴","寓":"寓","居":"居","缺":"缺","疏":"疏","桐":"桐","漏":"漏","静":"靜","鸿":"鴻","恨":"恨","省":"省","拣":"揀","栖":"棲","温":"溫","庭":"庭","筠":"筠","梳":"梳","洗":"洗","倚":"倚","斜":"斜","晖":"暉","脉":"脈","腸":"腸","疊":"疊","蓋":"蓋","鬓":"鬢","腮":"腮","蛾":"蛾","迟":"遲","釵":"釵","襦":"襦","鹧":"鷓","鸪":"鴣","漏":"漏","偏":"偏","画":"畫","翠":"翠","薄":"薄","衾":"衾","枕":"枕","咸":"咸","阳":"陽","蒹":"蒹","葭":"葭","汀":"汀","芜":"蕪","苑":"苑","蝉":"蟬","鸣":"鳴","汉":"漢","宫":"宮","问":"問","昨":"昨","霄":"霄","夜":"夜","昨":"昨","凤":"鳳","灵":"靈","犀":"犀","点":"點","通":"通","送":"送","钩":"鉤","暖":"暖","射":"射","覆":"覆","灯":"燈","红":"紅","嗟":"嗟","听":"聽","鼓":"鼓","官":"官","兰":"蘭","类":"類","转":"轉","临":"臨","邸":"邸","暖":"暖","熏":"熏","醉":"醉","杭":"杭","汴":"汴","张":"張","籍":"籍","洛":"洛","阳":"陽","秋":"秋","意":"意","恐":"恐","匆":"匆","临":"臨","发":"發","兰":"蘭","戴":"戴","叔":"叔","眉":"眉","湾":"灣","越":"越","桃":"桃","鲤":"鲤","滩":"灘","建":"建","雨":"雨","鸡":"雞","板":"板","桥":"橋","姑":"姑","唤":"喚","蚕":"蠶","栀":"梔","呈":"呈","韩":"韩","愈":"愈","街":"街","润":"潤","酥":"酥","色":"色","胜":"勝","皇":"皇","左":"左","迁":"遷","蓝":"藍","侄":"侄","湘":"湘","封":"封","奏":"奏","九":"九","贬":"貶","潮":"潮","欲":"欲","圣":"聖","弊":"弊","肯":"肯","朽":"朽","惜":"惜","残":"殘","秦":"秦","岭":"嶺","拥":"擁","酬":"酬","乐":"樂","扬":"揚","初":"初","席":"席","赠":"贈","巴":"巴","楚":"楚","弃":"棄","置":"置","怀":"懷","旧":"舊","笛":"笛","翻":"翻","柯":"柯","沉":"沉","侧":"側","帆":"帆","病":"病","听":"聽","暂":"暫","凭":"憑","兵":"兵","辚":"轔","萧":"蕭","腰":"腰","爷":"爺","娘":"娘","妻":"妻","尘":"塵","咸":"咸","阳":"陽","牵":"牽","顿":"頓","拦":"攔","哭":"哭","霄":"霄","临":"臨","邛":"邛","鸿":"鴻","客":"客","精":"精","诚":"誠","魂":"魂","感":"感","转":"轉","辗":"輾","思":"思","教":"教","方":"方","士":"士","殷":"殷","觅":"覓","排":"排","驭":"馭","奔":"奔","求":"求","黄":"黃","泉":"泉","忽":"忽","闻":"聞","仙":"仙","缥":"縹","缈":"緲","间":"間","玲":"玲","珑":"瓏","绰":"綽","约":"約","真":"真","肤":"膚","貌":"貌","差":"差"
+};
+
+function toTraditional(text) {
+  return text.split('').map(c => TRADITIONAL_MAP[c] || c).join('');
+}
+
+// ============================================================
+// 状态
+// ============================================================
+let currentView = 'grid';
+let isTraditional = false;
+let favorites = JSON.parse(localStorage.getItem('poemFavorites') || '[]');
+let showingFavorites = false;
+let speechSynth = window.speechSynthesis;
+let speaking = false;
+
+// DOM
+const gridEl = document.getElementById('cardGrid');
+const listEl = document.getElementById('listView');
+const emptyEl = document.getElementById('emptyState');
+const countNum = document.getElementById('countNum');
+const dynastyFilter = document.getElementById('dynastyFilter');
+const authorFilter = document.getElementById('authorFilter');
+const tagFilter = document.getElementById('tagFilter');
+const searchInput = document.getElementById('searchInput');
+const randomBtn = document.getElementById('randomBtn');
+const resetBtn = document.getElementById('resetBtn');
+const modalOverlay = document.getElementById('detailModal');
+const modalClose = document.getElementById('modalClose');
+const modalBody = document.getElementById('modalBody');
+const gridViewBtn = document.getElementById('gridViewBtn');
+const listViewBtn = document.getElementById('listViewBtn');
+const showFavBtn = document.getElementById('showFavBtn');
+const favCount = document.getElementById('favCount');
+
+function getUnique(arr) { return [...new Set(arr)]; }
+
+function getTagClass(tag) {
+  const m = { '豪放':'haofang','婉约':'wanyue','田园':'tianyuan','边塞':'biansai','送别':'songbie','思乡':'siang','爱情':'aiqing','哲理':'zheli','咏物':'yongwu','怀古':'huaigu','战争':'zhanzheng' };
+  return m[tag] || 'default';
+}
+
+function getStyleClass(style) {
+  const m = { '豪放':'style-haofang','婉约':'style-wanyue','田园':'style-tianyuan','边塞':'style-biansai' };
+  return m[style] || 'style-default';
+}
+
+function truncatePreview(content) { return content.slice(0, 2).join('，') + (content.length > 2 ? '……' : '。'); }
+
+function filterPoems() {
+  const dynasty = dynastyFilter.value;
+  const author = authorFilter.value;
+  const tag = tagFilter.value;
+  const search = searchInput.value.trim().toLowerCase();
+  let list = showingFavorites ? POEMS.filter(p => favorites.includes(p.id)) : [...POEMS];
+  return list.filter(p => {
+    if (dynasty && p.dynasty !== dynasty) return false;
+    if (author && p.author !== author) return false;
+    if (tag && !p.tags.includes(tag)) return false;
+    if (search) { const text = (p.title + p.author + p.content.join('') + p.tags.join('')).toLowerCase(); return text.includes(search); }
+    return true;
+  });
+}
+
+function render() {
+  const results = filterPoems();
+  countNum.textContent = results.length;
+  if (results.length === 0) { gridEl.classList.add('hidden'); listEl.classList.add('hidden'); emptyEl.classList.remove('hidden'); return; }
+  emptyEl.classList.add('hidden');
+  if (currentView === 'grid') {
+    gridEl.classList.remove('hidden'); listEl.classList.add('hidden');
+    gridEl.innerHTML = results.map((p, i) => renderCard(p, i)).join('');
+  } else {
+    gridEl.classList.add('hidden'); listEl.classList.remove('hidden');
+    listEl.innerHTML = results.map((p, i) => renderListItem(p, i)).join('');
+  }
+}
+
+function renderCard(p, index) {
+  const title = isTraditional ? toTraditional(p.title) : p.title;
+  const author = isTraditional ? toTraditional(p.author) : p.author;
+  const isFav = favorites.includes(p.id);
+  return `<div class="classic-card p-5 poem-card-enter cursor-pointer" style="animation-delay:${index * 30}ms" onclick="openDetail('${p.id}')">
+    <div class="flex items-start justify-between mb-2">
+      <div>
+        <h3 class="font-bold text-lg text-[#2c2c2c] tracking-[2px]">${title}</h3>
+        <p class="text-xs text-[#888] mt-1 tracking-[1px]"><span class="text-[#8b0000] font-semibold">${author}</span><span class="mx-1">·</span><span>${p.dynasty}</span><span class="mx-1">·</span><span class="text-[#c9a96e]">${p.style}</span></p>
+      </div>
+      <i class="fa fa-heart fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation();toggleFav('${p.id}')"></i>
+    </div>
+    <span class="style-indicator ${getStyleClass(p.creativeStyle)}">${p.creativeStyle}</span>
+    <div class="gold-divider"></div>
+    <p class="text-sm text-[#555] leading-relaxed tracking-[1px] py-2 text-center italic">"${truncatePreview(p.content)}"</p>
+    <div class="flex flex-wrap gap-1.5 mt-2">${p.tags.map(t => `<span class="tag tag-${getTagClass(t)}">${isTraditional ? toTraditional(t) : t}</span>`).join('')}</div>
+  </div>`;
+}
+
+function renderListItem(p, index) {
+  const title = isTraditional ? toTraditional(p.title) : p.title;
+  const author = isTraditional ? toTraditional(p.author) : p.author;
+  const isFav = favorites.includes(p.id);
+  return `<div class="classic-card p-3 poem-card-enter cursor-pointer flex items-center gap-3" style="animation-delay:${index * 20}ms" onclick="openDetail('${p.id}')">
+    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#c9a96e] to-[#8b0000] flex-shrink-0 flex items-center justify-center text-[#fefcf5] text-xs font-bold">${index + 1}</div>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-baseline gap-2">
+        <h3 class="font-bold text-[#2c2c2c] tracking-[1px] truncate">${title}</h3>
+        <span class="text-xs text-[#8b0000] flex-shrink-0">${author}</span>
+        <span class="text-xs text-[#888] flex-shrink-0">${p.dynasty}</span>
+        <span class="text-xs ${getStyleClass(p.creativeStyle)} px-1.5 rounded">${p.creativeStyle}</span>
+      </div>
+      <p class="text-xs text-[#999] mt-1 truncate">"${truncatePreview(p.content)}"</p>
+    </div>
+    <i class="fa fa-heart fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation();toggleFav('${p.id}')"></i>
+    <i class="fa fa-angle-right text-[#d4c5a9] flex-shrink-0"></i>
+  </div>`;
+}
+
+function openDetail(id) {
+  const p = POEMS.find(x => x.id === id);
+  if (!p) return;
+  const title = isTraditional ? toTraditional(p.title) : p.title;
+  const author = isTraditional ? toTraditional(p.author) : p.author;
+  const content = isTraditional ? p.content.map(l => toTraditional(l)) : p.content;
+  const notes = isTraditional ? toTraditional(p.notes) : p.notes;
+  const isFav = favorites.includes(p.id);
+  modalBody.innerHTML = `<div class="text-center mb-6">
+    <div class="mb-2"><span class="seal">${p.type === '词' ? '词' : '诗'}</span></div>
+    <h2 class="text-2xl md:text-3xl font-black text-[#2c2c2c] tracking-[4px]">${title}</h2>
+    <p class="text-[#8b0000] text-sm mt-2 tracking-[2px]">${author} <span class="text-[#888]">· ${p.dynasty}</span> <span class="text-[#c9a96e]">· ${p.style}</span> <span class="${getStyleClass(p.creativeStyle)} px-1.5 py-0.5 rounded text-xs ml-1">${p.creativeStyle}</span></p>
+    <div class="gold-divider mt-4"></div></div>
+    <div class="poem-content max-w-lg mx-auto mb-6">${content.map(line => `<p class="poem-line">${line}</p>`).join('')}</div>
+    ${p.notes ? `<div class="gold-divider"></div><div class="mt-4 mb-6"><p class="text-xs text-[#c9a96e] tracking-[3px] mb-2 text-center"><i class="fa fa-book"></i> 注释</p><p class="text-sm text-[#666] leading-relaxed tracking-[1px] text-center">${notes}</p></div>` : ''}
+    <div class="flex flex-wrap justify-center gap-2 mt-4">
+      <button onclick="speakPoem('${p.id}')" class="btn btn-gold text-sm"><i class="fa fa-volume-up"></i> ${speaking ? '停止' : '朗读'}</button>
+      <button onclick="copyPoemText('${p.id}')" class="btn btn-primary text-sm"><i class="fa fa-copy"></i> 复制诗句</button>
+      <button onclick="toggleFav('${p.id}')" class="btn text-sm"><i class="fa fa-heart ${isFav ? 'text-red-500' : ''}"></i> ${isFav ? '取消收藏' : '收藏'}</button>
+      <button onclick="generatePoster('${p.id}')" class="btn text-sm"><i class="fa fa-picture-o"></i> 生成海报</button>
+    </div>
+    <div class="flex flex-wrap justify-center gap-1.5 mt-4">${p.tags.map(t => `<span class="tag tag-${getTagClass(t)}">${isTraditional ? toTraditional(t) : t}</span>`).join('')}</div>`;
+  modalOverlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  // 关闭其他朗读
+  if (speaking) { speechSynth.cancel(); speaking = false; }
+}
+
+function copyPoemText(id) {
+  const p = POEMS.find(x => x.id === id);
+  if (!p) return;
+  navigator.clipboard.writeText(p.content.join('\n')).then(() => showToast('诗句已复制'));
+}
+
+function closeModal() { modalOverlay.classList.remove('active'); document.body.style.overflow = ''; if (speaking) { speechSynth.cancel(); speaking = false; } }
+modalClose.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+// ============================================================
+// Web Speech API 朗读
+// ============================================================
+function speakPoem(id) {
+  if (speaking) { speechSynth.cancel(); speaking = false; return; }
+  const p = POEMS.find(x => x.id === id);
+  if (!p) return;
+  const text = p.content.join('。') + '。';
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'zh-CN';
+  utterance.rate = 0.9;
+  utterance.pitch = 1.0;
+  // 尝试选择中文语音
+  const voices = speechSynth.getVoices();
+  const zhVoice = voices.find(v => v.lang.startsWith('zh'));
+  if (zhVoice) utterance.voice = zhVoice;
+  utterance.onend = () => { speaking = false; };
+  utterance.onerror = () => { speaking = false; };
+  speechSynth.speak(utterance);
+  speaking = true;
+  showToast('开始朗读...');
+}
+
+// ============================================================
+// 收藏功能
+// ============================================================
+function toggleFav(id) {
+  const idx = favorites.indexOf(id);
+  if (idx >= 0) favorites.splice(idx, 1);
+  else favorites.push(id);
+  localStorage.setItem('poemFavorites', JSON.stringify(favorites));
+  updateFavCount();
+  if (showingFavorites) render();
+  else render();
+  // 更新模态框中的收藏按钮
+  const modalFavBtn = modalBody.querySelector('.fa-heart');
+  if (modalFavBtn) modalFavBtn.classList.toggle('text-red-500');
+}
+
+function updateFavCount() {
+  favCount.textContent = favorites.length;
+}
+
+function showOnlyFavorites() {
+  showingFavorites = !showingFavorites;
+  showFavBtn.classList.toggle('btn-primary');
+  render();
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('copyToast');
+  toast.innerHTML = `<i class="fa fa-check-circle mr-2"></i>${msg}`;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+function initFilters() {
+  const dynasties = getUnique(POEMS.map(p => p.dynasty)).sort();
+  const authors = getUnique(POEMS.map(p => p.author)).sort();
+  const allTags = getUnique(POEMS.flatMap(p => p.tags));
+  dynasties.forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; dynastyFilter.appendChild(o); });
+  authors.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; authorFilter.appendChild(o); });
+  allTags.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; tagFilter.appendChild(o); });
+  updateFavCount();
+}
+
+function updateStats() {
+  const total = POEMS.length;
+  const authors = getUnique(POEMS.map(p => p.author)).length;
+  const dynasties = getUnique(POEMS.map(p => p.dynasty)).length;
+  const types = getUnique(POEMS.map(p => p.style)).length;
+  const tags = getUnique(POEMS.flatMap(p => p.tags)).length;
+  document.getElementById('totalPoems').textContent = total;
+  document.getElementById('totalAuthors').textContent = authors;
+  document.getElementById('totalDynasties').textContent = dynasties;
+  document.getElementById('totalTypes').textContent = types;
+  document.getElementById('totalTags').textContent = tags;
+  document.getElementById('statPoems').textContent = total;
+  document.getElementById('statAuthors').textContent = authors;
+  document.getElementById('statDynasties').textContent = dynasties;
+}
+
+dynastyFilter.addEventListener('change', render);
+authorFilter.addEventListener('change', render);
+tagFilter.addEventListener('change', render);
+searchInput.addEventListener('input', render);
+randomBtn.addEventListener('click', () => { const f = filterPoems(); if (f.length > 0) openDetail(f[Math.floor(Math.random() * f.length)].id); });
+resetBtn.addEventListener('click', () => { dynastyFilter.value = ''; authorFilter.value = ''; tagFilter.value = ''; searchInput.value = ''; if (showingFavorites) { showingFavorites = false; showFavBtn.classList.remove('btn-primary'); } render(); });
+document.getElementById('emptyResetBtn').addEventListener('click', () => resetBtn.click());
+gridViewBtn.addEventListener('click', () => { currentView = 'grid'; gridViewBtn.className = 'btn text-sm px-3 py-1 btn-primary'; listViewBtn.className = 'btn text-sm px-3 py-1'; render(); });
+listViewBtn.addEventListener('click', () => { currentView = 'list'; listViewBtn.className = 'btn text-sm px-3 py-1 btn-primary'; gridViewBtn.className = 'btn text-sm px-3 py-1'; render(); });
+showFavBtn.addEventListener('click', showOnlyFavorites);
+
+// 快速风格标签
+document.querySelectorAll('.tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tag = btn.dataset.tag;
+    if (tagFilter.value === tag) { tagFilter.value = ''; btn.classList.remove('active'); }
+    else { document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active')); tagFilter.value = tag; btn.classList.add('active'); }
+    if (showingFavorites) { showingFavorites = false; showFavBtn.classList.remove('btn-primary'); }
+    render();
+  });
+});
+
+initFilters();
+updateStats();
+render();
+
+// ============================================================
+// 诗词创作辅助功能
+// ============================================================
+const RHYME_DICT = {
+  ong: ['中','空','风','东','红','梦','同','重','穷','通','宫','功','雄','容','终','峰','鸿','公','翁','蒙','蓬','胧','珑','笼','虹','钟','松','弓','躬','穹'],
+  iong: ['用','永','咏','涌','勇','泳','踊','恿','臃','雍','拥','邕','壅','慵','庸','蛹'],
+  an: ['安','寒','看','残','难','山','关','还','年','千','边','间','烟','前','天','田','连','欢','颜','兰','满','叹','然','全','还','半','散','乱','断','雁'],
+  ian: ['见','天','前','年','连','边','烟','间','千','田','眠','绵','怜','莲','燕','雁','篇','翩','遍','面','浅','剪','艳'],
+  uan: ['远','暖','满','转','断','乱','短','馆','管','缓','换','唤','焕','欢','宽','款','晚','婉','腕'],
+  ang: ['长','光','上','黄','江','香','阳','望','床','霜','乡','方','肠','伤','王','堂','当','场','扬','芳','茫','裳','凉','央','翔','翔','凰','惶'],
+  iang: ['想','像','向','香','乡','相','将','强','江','阳','亮','量','凉','粮','梁','良','两','酿','娘','抢','墙','赏','响'],
+  uang: ['光','黄','王','望','狂','装','壮','窗','双','霜','荒','皇','惶','凰','幌','恍','晃','旷','框','匡','筐'],
+  eng: ['生','风','梦','声','情','成','明','行','名','清','鸣','城','更','争','横','兵','平','惊','程','星','京','屏','盈','鸣','笙','盟','衡','宏'],
+  ing: ['明','情','行','平','名','清','鸣','城','惊','星','京','凝','听','应','迎','盈','映','晴','静','影','竞','竟','境','镜','景','井','敬','命'],
+  ueng: ['翁','瓮','蓊'],
+  ao: ['好','到','老','高','少','道','早','草','晓','照','扫','绕','豪','袍','滔','涛','逃','陶','淘','萄','浇','敲','烧'],
+  iao: ['小','鸟','笑','调','晓','少','好','表','漂','飘','巧','桥','瞧','跳','挑','条','眺','钓','料','聊','寥','疗','辽'],
+  ou: ['后','手','头','口','楼','舟','愁','秋','流','游','忧','由','油','邮','牛','留','刘','柳','收','偶','透'],
+  iou: ['秋','流','游','忧','由','酒','九','久','旧','求','球','休','修','羞','秀','绣','袖','救','就','舅'],
+  a: ['家','花','下','马','化','话','画','华','发','达','打','大','拉','八','拔','把','爬','怕','塔','踏','踏'],
+  ia: ['下','家','加','假','架','驾','嫁','价','洽','恰','狭','峡','匣','虾','瞎','霞'],
+  ua: ['花','化','画','话','华','滑','划','瓜','刮','夸','跨','挂','卦'],
+  e: ['歌','何','河','和','可','合','乐','色','客','热','得','德','格','革','隔','刻','克','核','荷','贺','社','设','射'],
+  o: ['波','破','过','磨','摩','魔','模','膜','莫','寞','末','沫','漠','墨','默'],
+  uo: ['多','落','过','说','国','火','坐','作','桌','弱','若','错','左','果','裹','窝','卧','握'],
+  i: ['里','起','意','地','知','日','气','几','一','已','理','机','期','低','离','丽','力','立','利','礼','李','里','理','历','励','厉','丽','靡','密','蜜','觅'],
+  u: ['古','故','去','无','路','苦','度','湖','雨','语','舞','步','足','处','初','书','如','珠','入','目','木','物','怒','诉','素','速','宿','肃','苏','图','途','涂','徒','吐']
+};
+
+function toggleCreativePanel() {
+  const panel = document.getElementById('creativePanel');
+  const icon = document.getElementById('creativePanelIcon');
+  panel.classList.toggle('hidden');
+  icon.style.transform = panel.classList.contains('hidden') ? '' : 'rotate(180deg)';
+}
+
+function recommendPoems() {
+  const input = document.getElementById('themeInput').value.trim().toLowerCase();
+  if (!input) { showToast('请输入创作主题'); return; }
+  // 把主题拆成关键词
+  const keywords = input.split(/[，,、\s]+/).filter(k => k.length > 0);
+  // 对每首诗按关键词匹配打分
+  const scored = POEMS.map(p => {
+    let score = 0;
+    const searchText = (p.title + p.author + p.content.join('') + p.tags.join('') + p.creativeStyle).toLowerCase();
+    keywords.forEach(kw => {
+      if (searchText.includes(kw)) score += kw.length * 2;
+    });
+    // 额外加分：标签匹配
+    p.tags.forEach(t => {
+      if (keywords.some(kw => t.includes(kw) || kw.includes(t))) score += 5;
+    });
+    // 风格匹配加分
+    if (keywords.some(kw => p.creativeStyle.includes(kw))) score += 3;
+    return { poem: p, score };
+  });
+  const results = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+  const container = document.getElementById('recommendList');
+  const resultPanel = document.getElementById('recommendResult');
+  if (results.length === 0) {
+    container.innerHTML = '<p class="text-xs text-[#888] col-span-3 text-center py-4">未找到匹配诗词，换个主题试试</p>';
+  } else {
+    container.innerHTML = results.map((r, i) => {
+      const p = r.poem;
+      const title = isTraditional ? toTraditional(p.title) : p.title;
+      const author = isTraditional ? toTraditional(p.author) : p.author;
+      return `<div class="classic-card p-3 cursor-pointer text-center" onclick="openDetail('${p.id}')">
+        <div class="text-sm font-bold text-[#2c2c2c] tracking-[1px] truncate">${title}</div>
+        <div class="text-xs text-[#888] mt-1">${author} · ${p.dynasty}</div>
+        <div class="text-xs text-[#c9a96e] mt-1">匹配度 ${r.score}</div>
+      </div>`;
+    }).join('');
+  }
+  resultPanel.classList.remove('hidden');
+}
+
+function clearRecommend() {
+  document.getElementById('recommendResult').classList.add('hidden');
+  document.getElementById('recommendList').innerHTML = '';
+}
+
+function showRhymeWords(rhyme) {
+  const names = { ong:'中东辙 · ong/iong', iong:'', an:'言前辙 · an/ian/uan', ian:'', uan:'', ang:'江阳辙 · ang/iang/uang', iang:'', uang:'', eng:'庚青辙 · eng/ing/ueng', ing:'', ueng:'', ao:'遥条辙 · ao/iao', iao:'', ou:'尤求辙 · ou/iou', iou:'', a:'麻沙辙 · a/ia/ua', ia:'', ua:'', e:'波歌辙 · o/e/uo', o:'', uo:'', i:'齐微辙 · i/ü', u:'姑苏辙 · u' };
+  const title = names[rhyme] || rhyme + '韵';
+  document.getElementById('rhymeTitle').textContent = title;
+  const words = RHYME_DICT[rhyme] || [];
+  const container = document.getElementById('rhymeWords');
+  container.innerHTML = words.map(w => `<span class="px-3 py-1 bg-[#fefcf5] border border-[#d4c5a9] rounded text-sm text-[#2c2c2c] hover:border-[#c9a96e] cursor-pointer" onclick="document.getElementById('themeInput').value += '${w}'">${w}</span>`).join('');
+  document.getElementById('rhymeWordsPanel').classList.remove('hidden');
+}
+
+function closeRhymeWords() {
+  document.getElementById('rhymeWordsPanel').classList.add('hidden');
+}
+
+// ============================================================
+// 诗词海报生成 (Canvas)
+// ============================================================
+function generatePoster(id) {
+  const p = POEMS.find(x => x.id === id);
+  if (!p) return;
+  const title = isTraditional ? toTraditional(p.title) : p.title;
+  const author = isTraditional ? toTraditional(p.author) : p.author;
+  const content = isTraditional ? p.content.map(l => toTraditional(l)) : p.content;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 600;
+  canvas.height = 800;
+  const ctx = canvas.getContext('2d');
+
+  // 背景渐变
+  const grad = ctx.createLinearGradient(0, 0, 600, 800);
+  grad.addColorStop(0, '#1a1a2e');
+  grad.addColorStop(0.5, '#16213e');
+  grad.addColorStop(1, '#0f3460');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 600, 800);
+
+  // 装饰边框
+  ctx.strokeStyle = 'rgba(201,169,110,0.3)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 20, 560, 760);
+
+  // 内框
+  ctx.strokeStyle = 'rgba(201,169,110,0.15)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(30, 30, 540, 740);
+
+  // 顶部装饰线
+  ctx.strokeStyle = '#c9a96e';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(200, 55);
+  ctx.lineTo(400, 55);
+  ctx.stroke();
+
+  // 印章
+  ctx.save();
+  ctx.translate(520, 68);
+  ctx.rotate(-0.05);
+  ctx.strokeStyle = '#8b0000';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-28, -14, 56, 28);
+  ctx.fillStyle = '#8b0000';
+  ctx.font = '14px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(p.type === '词' ? '词' : '诗', 0, 0);
+  ctx.restore();
+
+  // 标题
+  ctx.fillStyle = '#c9a96e';
+  ctx.font = 'bold 28px "Noto Serif SC","Songti SC",serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText(title, 300, 80);
+
+  // 作者
+  ctx.fillStyle = '#a89070';
+  ctx.font = '16px "Noto Serif SC","Songti SC",serif';
+  ctx.fillText(author + ' · ' + p.dynasty, 300, 120);
+
+  // 底部装饰线
+  ctx.strokeStyle = '#c9a96e';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(200, 148);
+  ctx.lineTo(400, 148);
+  ctx.stroke();
+
+  // 正文
+  ctx.fillStyle = '#e8dcc8';
+  ctx.font = '20px "Noto Serif SC","Songti SC",serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const lineHeight = 48;
+  const startY = 185;
+  const maxLines = 10;
+  content.slice(0, maxLines).forEach((line, i) => {
+    ctx.fillText(line, 300, startY + i * lineHeight);
+  });
+
+  // 底部印章
+  ctx.save();
+  ctx.translate(300, 690);
+  ctx.strokeStyle = 'rgba(139,0,0,0.5)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(-40, -16, 80, 32);
+  ctx.fillStyle = 'rgba(139,0,0,0.5)';
+  ctx.font = '13px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('诗词雅集', 0, 0);
+  ctx.restore();
+
+  // 底部小字
+  ctx.fillStyle = 'rgba(168,144,112,0.4)';
+  ctx.font = '11px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('—— 诗词雅集 · 千古风流 ——', 300, 745);
+
+  // 生成预览模态框
+  showPosterModal(canvas, title);
+}
+
+function showPosterModal(canvas, title) {
+  const existing = document.getElementById('posterModal');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'posterModal';
+  overlay.className = 'modal-overlay active';
+  overlay.style.cssText = 'display:flex;align-items:center;justify-content:center;position:fixed;inset:0;background:rgba(26,26,46,0.6);backdrop-filter:blur(4px);z-index:1000;padding:20px;';
+
+  const container = document.createElement('div');
+  container.className = 'bg-[#fefcf5] border border-[#e8dcc8] rounded-[4px] p-6 max-w-lg w-full';
+  container.style.cssText = 'max-height:90vh;overflow-y:auto;';
+
+  container.innerHTML = `<div class="text-center mb-4">
+    <h3 class="font-bold text-[#2c2c2c] tracking-[2px]">诗词海报</h3>
+  </div>
+  <div class="text-center mb-4">${canvas.outerHTML}</div>
+  <div class="flex gap-2 justify-center">
+    <button onclick="downloadPoster()" class="btn btn-primary text-sm"><i class="fa fa-download"></i> 下载PNG</button>
+    <button onclick="copyPoster()" class="btn btn-gold text-sm"><i class="fa fa-clipboard"></i> 复制</button>
+    <button onclick="closePosterModal()" class="btn text-sm"><i class="fa fa-times"></i> 关闭</button>
+  </div>`;
+
+  overlay.appendChild(container);
+  document.body.appendChild(overlay);
+  // 保存canvas引用
+  window._posterCanvas = canvas;
+}
+
+function downloadPoster() {
+  const canvas = window._posterCanvas;
+  if (!canvas) return;
+  const link = document.createElement('a');
+  link.download = '诗词海报.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('海报已下载');
+}
+
+function copyPoster() {
+  const canvas = window._posterCanvas;
+  if (!canvas) return;
+  canvas.toBlob(function(blob) {
+    if (navigator.clipboard && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
+        showToast('海报已复制到剪贴板');
+      }).catch(() => {
+        showToast('请使用下载功能保存海报');
+      });
+    } else {
+      showToast('请使用下载功能保存海报');
+    }
+  });
+}
+
+function closePosterModal() {
+  const el = document.getElementById('posterModal');
+  if (el) el.remove();
+  window._posterCanvas = null;
+}
+</script>
+</body>
+</html>
